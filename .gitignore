@@ -1,0 +1,17 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor and tool settings (keep .tours/ so the code tour is shared)
+.vscode/
+.idea/
+.claude/
+
+# Dependencies and logs (the site itself needs none)
+node_modules/
+*.log
+
+# Local test output
+shots/
+*.tmp

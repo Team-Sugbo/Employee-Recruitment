@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!-- simulator.html: the Simulator. The empty containers below are filled by js/simulator.js,
+     using the data in js/model.js and the scoring in js/engine.js. Chart.js is loaded from a CDN. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulator | AI Hiring Ethics Simulator</title>
+  <meta name="description" content="Choose how an organization deploys AI screening of job applicants and see the ethical consequences, rule by rule.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23172033'/%3E%3Crect x='15' y='5' width='2' height='22' fill='%23fff'/%3E%3Crect x='17' y='9' width='9' height='5' rx='1' fill='%234d92e6'/%3E%3Crect x='7' y='18' width='8' height='5' rx='1' fill='%23e06a6b'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Navigation (same on every page) -->
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="site-title" href="index.html">AI Hiring Ethics Simulator</a>
+      <nav aria-label="Main">
+        <ul class="nav-list">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="simulator.html" aria-current="page">Simulator</a></li>
+          <li><a href="model.html">How the Model Works</a></li>
+          <li><a href="references.html">References &amp; AI Use</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Intro, presets and reset -->
+    <section class="container page-intro" aria-labelledby="page-heading">
+      <h1 id="page-heading">Simulator</h1>
+      <p class="lede">Choose how the organization deploys its AI screening tool. Every indicator starts at 50 and moves only when a written rule fires. Scores update as soon as you choose.</p>
+      <div class="toolbar">
+        <span class="toolbar-label" id="presets-label">Try a preset:</span>
+        <div class="button-group" id="preset-buttons" role="group" aria-labelledby="presets-label"></div>
+        <button type="button" class="button" id="reset-button">Reset</button> <!-- click handler added in js/simulator.js init(); design-qa: allow BUTTON_NO_ACTION -->
+        <button type="button" class="button" id="copy-link-button">Copy link to this setup</button> <!-- click handler added in js/simulator.js init(); design-qa: allow BUTTON_NO_ACTION -->
+      </div>
+      <p class="toolbar-status" id="toolbar-status" role="status" aria-live="polite"></p>
+      <noscript><p>The simulator needs JavaScript. The rules are also listed on <a href="model.html">How the Model Works</a>.</p></noscript>
+    </section>
+
+    <div class="container sim-layout">
+      <!-- Decision interface -->
+      <section aria-labelledby="decisions-heading">
+        <h2 id="decisions-heading">Decisions</h2>
+        <div id="decision-inputs"></div>
+      </section>
+
+      <!-- Dashboard -->
+      <section class="dashboard" aria-labelledby="dashboard-heading">
+        <h2 id="dashboard-heading">Consequence dashboard</h2>
+        <p class="small">Each bar starts at the baseline of 50. Bars to the right (blue) are better than baseline; bars to the left (red) are worse. Higher is better for every indicator.</p>
+        <div class="chart-box">
+          <canvas id="score-chart" role="img" aria-label="Bar chart of indicator scores"></canvas>
+        </div>
+        <p class="chart-fallback" id="chart-fallback" hidden>The chart library could not load. The indicator scores below show the same numbers.</p>
+        <h3>Interactions <span class="small" id="interaction-count"></span></h3>
+        <p class="small">An interaction adds an extra effect when two particular choices are combined.</p>
+        <ul class="interaction-list" id="interaction-list"></ul>
+      </section>
+    </div>
+
+    <!-- Indicator cards -->
+    <section class="container section" aria-labelledby="cards-heading">
+      <h2 id="cards-heading">Indicator scores</h2>
+      <div class="cards" id="indicator-cards"></div>
+      <p class="visually-hidden" id="score-announcer" aria-live="polite"></p>
+    </section>
+
+    <!-- Ethical explanation -->
+    <section class="container section" aria-labelledby="explain-heading">
+      <h2 id="explain-heading">Ethical explanation</h2>
+      <p>Built from the rules your choices triggered, using the reasoning written in each rule.</p>
+      <div class="explain-grid">
+        <div class="explain-col">
+          <h3>Who gains</h3>
+          <div id="who-gains"></div>
+        </div>
+        <div class="explain-col">
+          <h3>Who loses</h3>
+          <div id="who-loses"></div>
+        </div>
+        <div class="explain-col">
+          <h3>Values traded off</h3>
+          <div id="values-traded"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rule trace -->
+    <section class="container section" aria-labelledby="trace-heading">
+      <h2 id="trace-heading">Why these numbers?</h2>
+      <p>Every row is one rule that fired. Rows are grouped by indicator, and the last row of each group shows the sum. All weights are hypothetical, set by group judgment from cited evidence; follow a rule ID to see its evidence.</p>
+      <!-- tabindex lets keyboard users scroll the table sideways on small screens -->
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Rule trace for the current choices">
+        <table id="trace-table">
+          <caption>Rule trace for the current choices</caption>
+          <thead>
+            <tr>
+              <th scope="col">Rule</th>
+              <th scope="col">IF</th>
+              <th scope="col">Change</th>
+              <th scope="col">Because</th>
+            </tr>
+          </thead>
+          <!-- js/simulator.js adds one <tbody> per indicator here -->
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>IS 201 Technology and Society final project. A rule-based simulator with no AI at runtime; all weights are hypothetical. See <a href="references.html">References &amp; AI Use</a>.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts: Chart.js (pinned version with integrity check), then the model, the engine and the simulator UI -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
+  <script src="js/model.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/simulator.js"></script>
+</body>
+</html>

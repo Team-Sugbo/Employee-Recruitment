@@ -1,0 +1,163 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "How the simulator works",
+  "description": "A beginner-friendly walkthrough for IS 201 groupmates: from the data in model.js, through the four scoring steps in engine.js, to the live page in simulator.js and the generated documentation in model-page.js.",
+  "steps": [
+    {
+      "file": "js/model.js",
+      "line": 5,
+      "title": "1. Start here: the single source of truth",
+      "description": "Everything the simulator knows lives in this one object, `MODEL`. It is **plain data**: no functions, no calculations.\n\nThe other three scripts only *read* it. That is why the How the Model Works page can never disagree with the simulator: both are built from this same object.\n\n**Gotcha:** if you want to change how the model behaves, you change this file, not the engine."
+    },
+    {
+      "file": "js/model.js",
+      "line": 8,
+      "title": "2. The baseline: every score starts at 50",
+      "description": "All seven indicators start at `baseline: 50` on a 0–100 scale (`min` and `max` below it). Every rule then moves a score up or down from here.\n\nHigher is **always better** for every indicator, even Environmental Footprint (higher = greener)."
+    },
+    {
+      "file": "js/model.js",
+      "line": 40,
+      "title": "3. The seven decisions (V1–V7)",
+      "description": "Each variable has an `id` (`V1`), a `name`, a `question`, and a list of `options`.\n\nThe option `id`s (`historical`, `rebalanced`, `skills`…) are the words the rules, presets and shareable URL use. The `label` is what people see on screen."
+    },
+    {
+      "file": "js/model.js",
+      "line": 113,
+      "title": "4. An indicator (I1 Equity)",
+      "description": "Each indicator has the text the UI shows:\n- `measures` and `higherMeans`: what it is.\n- `stakeholder`: used for **Who gains / Who loses**.\n- `value` (`fairness`): used for **Values traded off**.\n- `interpret.low/mid/high`: the sentence on the score card for each band (Concern / Mixed / Strong)."
+    },
+    {
+      "file": "js/model.js",
+      "line": 199,
+      "title": "5. Reading one rule: IF … THEN … BECAUSE",
+      "description": "This is rule **R1.1**. Read it out loud:\n\n> **IF** `V1` = `historical` **THEN** `I1` changes by `-15` **BECAUSE** (the `because` text).\n\nThe other fields are documentation: `evidence` (source ids), `weightRationale` (why −15 and not −5), `courseConcepts`, `assumption`, and `hypothetical: true` (the number is our group's judgment, not taken from a source).\n\nEvery rule changes exactly **one** indicator, so an option that affects three indicators has three rules (R1.1, R1.2, R1.3)."
+    },
+    {
+      "file": "js/model.js",
+      "line": 21,
+      "title": "6. How the size of a delta was chosen",
+      "description": "The `weightScale` is the group's rulebook for numbers: Minor ±2–3, Moderate ±4–6, Strong ±8–10, Major ±12–15. Each rule's `weightRationale` names its band, so a reader can check that similar evidence got similar weight."
+    },
+    {
+      "file": "js/model.js",
+      "line": 1335,
+      "title": "7. An interaction (X1)",
+      "description": "Interactions fire only when **two** choices are combined. Here: historical data **and** no audit.\n\nDifferences from a rule:\n- `if` is a **list** of conditions, and *all* must match.\n- each condition has `options` (a list), so one condition can accept several options; X4 (a little further down) accepts `internal` **or** `independent`.\n- `then` is a list, so one interaction can change several indicators (X3 changes Privacy and Trust)."
+    },
+    {
+      "file": "js/model.js",
+      "line": 1453,
+      "title": "8. Presets for the video demo",
+      "description": "A preset is just a ready-made set of decisions. Clicking a preset button copies these into the simulator's `decisions` (you will see that in step 18)."
+    },
+    {
+      "file": "js/model.js",
+      "line": 1500,
+      "title": "9. Sources",
+      "description": "The ids in each rule's `evidence` list point here. `apa` is the full APA 7 reference, `cite` the short in-text form, and `verify` lists anything the group still has to check (it shows as **[VERIFY]** on the References page). Clear `verify` once a source is confirmed."
+    },
+    {
+      "file": "js/engine.js",
+      "line": 7,
+      "title": "10. The engine: computeScores(decisions)",
+      "description": "This one function is the whole model. **Input:** the current choices, e.g. `{ V1: 'historical', V3: 'noReview' }`. **Output:** `{ scores, rawScores, trace, activeInteractions }`.\n\nIt runs four numbered steps, marked `// STEP 1` to `// STEP 4` in the comments. A variable with no choice yet simply matches no rules."
+    },
+    {
+      "file": "js/engine.js",
+      "line": 12,
+      "title": "11. STEP 1: start at the baseline",
+      "description": "Loop over the seven indicators and set each score to `MODEL.baseline` (50)."
+    },
+    {
+      "file": "js/engine.js",
+      "line": 20,
+      "title": "12. STEP 2: does this rule match the choice?",
+      "description": "For every rule, look up what the user chose for the rule's variable. If it is the rule's option, add the delta to the rule's indicator.\n\nThat's the entire matching logic: one `===` comparison. No hidden weighting or averaging."
+    },
+    {
+      "file": "js/engine.js",
+      "line": 22,
+      "title": "13. Recording the trace",
+      "description": "Every rule that fires is pushed onto `trace` with its id, indicator, delta and `because` text. The **Why these numbers?** table and the **ethical explanation** are both built from this list, so every number on screen can be traced back to a rule."
+    },
+    {
+      "file": "js/engine.js",
+      "line": 28,
+      "title": "14. STEP 3: interactions",
+      "description": "After all main rules, each interaction is checked with `interactionIsActive` (a few lines below): it returns `true` only if **every** condition matches. Active interactions add their extra deltas and are also recorded in the trace."
+    },
+    {
+      "file": "js/engine.js",
+      "line": 39,
+      "title": "15. STEP 4: clamp to 0–100",
+      "description": "First a copy of the unclamped totals is saved as `rawScores` (so the page can say *“the rules add up to −6, which is clamped to 0”*). Then each score is clamped with `clamp()`.\n\n**Gotcha:** clamping happens only at the end, never between rules."
+    },
+    {
+      "file": "js/simulator.js",
+      "line": 6,
+      "title": "16. The simulator's state",
+      "description": "`decisions` holds the user's current choices. It is the **only** state in the simulator; everything on the page is redrawn from it. Empty `{}` means nothing chosen, so every score is 50."
+    },
+    {
+      "file": "js/simulator.js",
+      "line": 61,
+      "title": "17. A radio button changes",
+      "description": "One listener handles all 21 radio buttons. Each radio's `name` is the variable (`V1`) and its `value` is the option (`historical`), so one line updates the choice. Then `update()` runs.\n\nThe radios themselves were built from `MODEL.variables` in `buildDecisionInputs()` above."
+    },
+    {
+      "file": "js/simulator.js",
+      "line": 95,
+      "title": "18. Presets and reset use the same path",
+      "description": "`applyPreset` replaces `decisions` with a copy of the preset, ticks the matching radios, and calls `update()`. `resetDecisions` (just below) sets `decisions = {}`. Same flow as a click: **change → recompute → render**."
+    },
+    {
+      "file": "js/simulator.js",
+      "line": 170,
+      "title": "19. update(): recompute, then render everything",
+      "description": "`update()` calls the engine once and passes the same `result` to every render function: chart, cards, interactions, explanations, trace. It then saves the choices in the URL (`writeHash`) and marks a preset button as pressed if the choices match it."
+    },
+    {
+      "file": "js/simulator.js",
+      "line": 200,
+      "title": "20. The chart: bars that start at 50",
+      "description": "Each bar is a *floating* bar from `[50, score]`, so it grows right (blue, better) or left (red, worse) from the baseline line. Colours come from CSS variables in `css/style.css`, so they are defined in one place."
+    },
+    {
+      "file": "js/simulator.js",
+      "line": 365,
+      "title": "21. Who gains / Who loses, built from the trace",
+      "description": "For each indicator that moved, this finds the trace entries pushing in the same direction, sorts them biggest first, and writes: *stakeholder* + *score* + *main reason* (that rule's `because` text) + *also*.\n\nIt is template text assembled from rules, **not** generated text. `tradeoffsHtml` (below) does the same for **Values traded off** using each indicator's `value` word."
+    },
+    {
+      "file": "js/simulator.js",
+      "line": 434,
+      "title": "22. Why these numbers? (the rule trace table)",
+      "description": "Groups the trace by indicator and prints every rule that fired, then a **Total** row showing the arithmetic, e.g. `50 −15 −8 −5 −6 −8 = 8`. Rule ids link to their row on the How the Model Works page."
+    },
+    {
+      "file": "js/simulator.js",
+      "line": 136,
+      "title": "23. Shareable links: the URL hash",
+      "description": "`writeHash` turns `decisions` into `#V1=historical&V3=noReview`. `readHash` (just above) does the reverse when a link is opened, and **ignores any value that is not a real option**, so a broken or edited link cannot inject anything into the page."
+    },
+    {
+      "file": "js/model-page.js",
+      "line": 5,
+      "title": "24. The documentation pages are generated too",
+      "description": "On `model.html` and `references.html` this fills every table from `MODEL`. `fill()` skips containers that are not on the current page, so one script serves both pages."
+    },
+    {
+      "file": "js/model-page.js",
+      "line": 180,
+      "title": "25. One rules table per variable",
+      "description": "Filters `MODEL.rules` by variable and builds one row per rule with `ruleRowHtml` (IF/THEN, because + citations, weight rationale, course concepts, assumption). Each row gets `id=\"rule-R1.1\"`, which is what the simulator's trace links point to."
+    },
+    {
+      "file": "js/model-page.js",
+      "line": 115,
+      "title": "26. The worked example calls the real engine",
+      "description": "The worked example is not typed by hand: it runs `computeScores()` on the first preset and prints each step with a running total. If anyone changes a weight in `model.js`, the example updates itself.\n\n**Try it:** change R1.1's delta in `model.js` from `-15` to `-12`, reload `model.html` and `simulator.html`, and watch the example, the rules table and the dashboard all change together."
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<!-- model.html: How the Model Works. Every table, the worked example and the assumption lists are filled
+     by js/model-page.js straight from js/model.js, so this page always matches the scoring in js/engine.js. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How the Model Works | AI Hiring Ethics Simulator</title>
+  <meta name="description" content="The variables, indicators, rules, interactions, weights, assumptions and limitations behind the AI Hiring Ethics Simulator.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23172033'/%3E%3Crect x='15' y='5' width='2' height='22' fill='%23fff'/%3E%3Crect x='17' y='9' width='9' height='5' rx='1' fill='%234d92e6'/%3E%3Crect x='7' y='18' width='8' height='5' rx='1' fill='%23e06a6b'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Navigation (same on every page) -->
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="site-title" href="index.html">AI Hiring Ethics Simulator</a>
+      <nav aria-label="Main">
+        <ul class="nav-list">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="simulator.html">Simulator</a></li>
+          <li><a href="model.html" aria-current="page">How the Model Works</a></li>
+          <li><a href="references.html">References &amp; AI Use</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <!-- Intro and contents -->
+    <section class="page-intro" aria-labelledby="page-heading">
+      <h1 id="page-heading">How the model works</h1>
+      <p class="lede">The simulator is a transparent, rule-based model. It does not screen applicants and uses no AI while it runs. Every number on this page is read directly from the same data file the simulator uses.</p>
+      <p id="model-counts"></p>
+      <noscript><p>The tables on this page are built by JavaScript from <code>js/model.js</code>. Turn JavaScript on to see them, or open that file directly to read the rules.</p></noscript>
+      <nav class="toc" aria-label="On this page">
+        <ul>
+          <li><a href="#variables">Variables</a></li>
+          <li><a href="#indicators">Indicators</a></li>
+          <li><a href="#calculation">Calculation</a></li>
+          <li><a href="#weights">Weights</a></li>
+          <li><a href="#rules">Rules</a></li>
+          <li><a href="#interactions">Interactions</a></li>
+          <li><a href="#assumptions">Assumptions and limitations</a></li>
+        </ul>
+      </nav>
+    </section>
+
+    <!-- Variables and options -->
+    <section class="section" id="variables" aria-labelledby="variables-heading">
+      <h2 id="variables-heading">Decision variables and options</h2>
+      <p>The decisions an organization makes when it deploys an AI screening tool. The simulator lets you pick one option per decision.</p>
+      <div id="variables-table"></div>
+    </section>
+
+    <!-- Indicators -->
+    <section class="section" id="indicators" aria-labelledby="indicators-heading">
+      <h2 id="indicators-heading">Consequence indicators</h2>
+      <p>Seven distinct consequences, each scored from 0 to 100. For every indicator, a higher score is better. I1, I2 and I3 cover the required course areas: Equity &amp; Social Justice, Technology Governance &amp; Responsible Innovation, and Computing &amp; Sustainability.</p>
+      <div id="indicators-table"></div>
+    </section>
+
+    <!-- Calculation and worked example -->
+    <section class="section" id="calculation" aria-labelledby="calculation-heading">
+      <h2 id="calculation-heading">How a score is calculated</h2>
+      <p>Every rule has the same form: <strong>IF</strong> a decision has a certain value <strong>THEN</strong> an indicator changes by a fixed amount <strong>BECAUSE</strong> of stated evidence or reasoning. The engine (<code>js/engine.js</code>) applies the rules in four steps every time a choice changes:</p>
+      <ol class="steps">
+        <li><strong>STEP 1:</strong> every indicator starts at the baseline of 50.</li>
+        <li><strong>STEP 2:</strong> for each decision you have made, every main-effect rule for the chosen option adds its change to one indicator.</li>
+        <li><strong>STEP 3:</strong> each interaction whose conditions all match adds its extra change or changes.</li>
+        <li><strong>STEP 4:</strong> each total is clamped so it stays between 0 and 100.</li>
+      </ol>
+      <p>Nothing is averaged or weighted further, and there is no overall “ethics score”: the seven indicators are reported side by side so that the trade-offs stay visible. A decision you have not made yet adds nothing.</p>
+      <h3>Worked example</h3>
+      <div id="worked-example"></div>
+    </section>
+
+    <!-- Weights -->
+    <section class="section" id="weights" aria-labelledby="weights-heading">
+      <h2 id="weights-heading">How the weights were set</h2>
+      <p>No number in this model comes directly from a source. Every weight is <strong>hypothetical, set by group judgment from cited evidence</strong>: the evidence decides the direction of each effect, and the scale below decides its size. The model is not empirically calibrated.</p>
+      <div id="weight-scale"></div>
+    </section>
+
+    <!-- Rules -->
+    <section class="section" id="rules" aria-labelledby="rules-heading">
+      <h2 id="rules-heading">Main-effect rules</h2>
+      <p>One row per rule. Each rule changes one indicator. Follow a citation to see the full reference.</p>
+      <div id="rules-tables"></div>
+    </section>
+
+    <!-- Interactions -->
+    <section class="section" id="interactions" aria-labelledby="interactions-heading">
+      <h2 id="interactions-heading">Interactions</h2>
+      <p>Some combinations of choices are worse than the sum of their parts. Each interaction uses a different pair of variables and is applied after all main-effect rules (STEP 3).</p>
+      <div id="interactions-table"></div>
+    </section>
+
+    <!-- Assumptions and limitations -->
+    <section class="section" id="assumptions" aria-labelledby="assumptions-heading">
+      <h2 id="assumptions-heading">Assumptions and limitations</h2>
+      <p>Each rule above also states its own assumption. These apply to the model as a whole.</p>
+      <h3>Model-wide assumptions</h3>
+      <ul class="steps" id="assumptions-list"></ul>
+      <h3>Limitations and missing perspectives</h3>
+      <ul class="steps" id="limitations-list"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>IS 201 Technology and Society final project. A rule-based simulator with no AI at runtime; all weights are hypothetical. See <a href="references.html">References &amp; AI Use</a>.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts: the model data, the engine (for the worked example) and the page renderer -->
+  <script src="js/model.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/model-page.js"></script>
+</body>
+</html>

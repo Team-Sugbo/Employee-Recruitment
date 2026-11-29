@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<!-- references.html: References (APA 7, filled by js/model-page.js from the sources in js/model.js),
+     the declaration of AI use, and the contributions table. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>References, AI Use and Contributions | AI Hiring Ethics Simulator</title>
+  <meta name="description" content="APA 7 references linked to the simulator's rules, the group's declaration of AI use, and member contributions.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23172033'/%3E%3Crect x='15' y='5' width='2' height='22' fill='%23fff'/%3E%3Crect x='17' y='9' width='9' height='5' rx='1' fill='%234d92e6'/%3E%3Crect x='7' y='18' width='8' height='5' rx='1' fill='%23e06a6b'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Navigation (same on every page) -->
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="site-title" href="index.html">AI Hiring Ethics Simulator</a>
+      <nav aria-label="Main">
+        <ul class="nav-list">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="simulator.html">Simulator</a></li>
+          <li><a href="model.html">How the Model Works</a></li>
+          <li><a href="references.html" aria-current="page">References &amp; AI Use</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <section class="page-intro" aria-labelledby="page-heading">
+      <h1 id="page-heading">References, AI use and contributions</h1>
+      <nav class="toc" aria-label="On this page">
+        <ul>
+          <li><a href="#references">References</a></li>
+          <li><a href="#ai-use">Declaration of AI use</a></li>
+          <li><a href="#contributions">Contributions</a></li>
+        </ul>
+      </nav>
+    </section>
+
+    <!-- References -->
+    <section class="section" id="references" aria-labelledby="references-heading">
+      <h2 id="references-heading">References</h2>
+      <p>APA 7th edition. Each reference lists the rules and interactions it supports; follow an ID to see the rule. Items marked <span class="verify">[VERIFY]</span> could not be fully confirmed by us and must be checked before submission.</p>
+      <ul class="references" id="references-list"></ul>
+      <noscript><p>The reference list is built by JavaScript from <code>js/model.js</code>. Turn JavaScript on to see it, or open that file directly.</p></noscript>
+    </section>
+
+    <!-- Declaration of AI use -->
+    <section class="section" id="ai-use" aria-labelledby="ai-use-heading">
+      <h2 id="ai-use-heading">Declaration of AI use</h2>
+      <p>The simulator itself uses <strong>no AI at runtime</strong>. Every score comes from the fixed rules in <code>js/model.js</code>. AI tools were used while building the website, as declared below.</p>
+
+      <h3>Tools used</h3>
+      <ul class="steps">
+        <li><strong>Claude Code</strong> (Anthropic), an AI coding assistant, running the Claude Opus 5.5 model inside Visual Studio Code.</li>
+        <li>Claude Code skills (add-on instruction sets): <strong>find-skills</strong> (installing the skills below), <strong>frontend-design</strong> and <strong>dataviz</strong> (visual design and chart guidance), <strong>karpathy-coder</strong> (checking the code for unnecessary complexity), <strong>a11y-audit</strong> (WCAG 2.2 AA accessibility audit), <strong>design-qa</strong> (checking the rendered pages) and <strong>code-tour</strong> (the guided code walkthrough in <code>.tours/</code>).</li>
+        <li>Claude Code’s web search and web page reading, used to look up and check the sources.</li>
+        <li><span class="todo">[TO BE COMPLETED BY GROUP: any other AI tools a member used, e.g. for the video script or editing]</span></li>
+      </ul>
+
+      <h3>What the tools were used for, and how we checked the output</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>Tasks done with AI assistance</caption>
+          <thead>
+            <tr><th scope="col">Task</th><th scope="col">What the AI did</th><th scope="col">How the output was checked</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Model design</td>
+              <td>Turned our specification (variables, indicators, interactions, sources) into the data file <code>js/model.js</code>, drafting the rule wording, weights and weight rationales.</td>
+              <td>The full table of rules and weights was reviewed before the website was built. A script checked that every rule points to a real option, indicator and source, and calculated all 2,187 possible setups to confirm that no setup scores well on every indicator. <span class="todo">[TO BE COMPLETED BY GROUP: who reviewed the weights and what was changed]</span></td>
+            </tr>
+            <tr>
+              <td>Source checking</td>
+              <td>Searched for each source and read the available pages to confirm authors, dates, titles, DOIs and the specific claims used in rules.</td>
+              <td>Anything that could not be confirmed is marked [VERIFY] in the references above. <span class="todo">[TO BE COMPLETED BY GROUP: who opened each source and confirmed the [VERIFY] items]</span></td>
+            </tr>
+            <tr>
+              <td>Website code</td>
+              <td>Wrote the HTML, CSS and JavaScript, including code comments for each function and step.</td>
+              <td>Tested on a local server: all four pages load with no console errors, scores update on every change, presets and shareable links work, and this documentation is generated from the same data as the simulator. <span class="todo">[TO BE COMPLETED BY GROUP: who tested, on which browsers and devices]</span></td>
+            </tr>
+            <tr>
+              <td>Accessibility and design checks</td>
+              <td>Ran the a11y-audit and design-qa checks and fixed the issues found.</td>
+              <td>Automated contrast, label and keyboard checks. <span class="todo">[TO BE COMPLETED BY GROUP: any manual keyboard or screen-reader test]</span></td>
+            </tr>
+            <tr>
+              <td>Documentation</td>
+              <td>Drafted the README, the explanatory text on each page and the code tour.</td>
+              <td><span class="todo">[TO BE COMPLETED BY GROUP: who read and edited the text]</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>What we did ourselves</h3>
+      <p><span class="todo">[TO BE COMPLETED BY GROUP: e.g. choosing the scenario, deciding the variables and indicators, reviewing and changing weights, writing and recording the video, final proofreading.]</span></p>
+      <p>We take responsibility for all content on this site, including content drafted with AI assistance.</p>
+    </section>
+
+    <!-- Contributions -->
+    <section class="section" id="contributions" aria-labelledby="contributions-heading">
+      <h2 id="contributions-heading">Contributions</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>Who did what</caption>
+          <thead>
+            <tr><th scope="col">Member</th><th scope="col">Role</th><th scope="col">Specific contributions</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="todo">[MEMBER 1]</span></td><td><span class="todo">[ROLE]</span></td><td><span class="todo">[SPECIFIC CONTRIBUTIONS]</span></td></tr>
+            <tr><td><span class="todo">[MEMBER 2]</span></td><td><span class="todo">[ROLE]</span></td><td><span class="todo">[SPECIFIC CONTRIBUTIONS]</span></td></tr>
+            <tr><td><span class="todo">[MEMBER 3]</span></td><td><span class="todo">[ROLE]</span></td><td><span class="todo">[SPECIFIC CONTRIBUTIONS]</span></td></tr>
+            <tr><td><span class="todo">[MEMBER 4]</span></td><td><span class="todo">[ROLE]</span></td><td><span class="todo">[SPECIFIC CONTRIBUTIONS]</span></td></tr>
+            <tr><td><span class="todo">[MEMBER 5]</span></td><td><span class="todo">[ROLE]</span></td><td><span class="todo">[SPECIFIC CONTRIBUTIONS]</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>IS 201 Technology and Society final project. A rule-based simulator with no AI at runtime; all weights are hypothetical.</p>
+    </div>
+  </footer>
+
+  <!-- Scripts: the model data (sources), the engine helpers and the page renderer -->
+  <script src="js/model.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/model-page.js"></script>
+</body>
+</html>
