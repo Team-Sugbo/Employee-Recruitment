@@ -378,8 +378,9 @@ code {
 }
 
 /* Switching light/dark: the old page cross-fades into the new one (started by js/theme.js) */
-::view-transition-old(root),
-::view-transition-new(root) {
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
   animation-duration: 0.6s;
   animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -1670,6 +1671,25 @@ tbody tr.is-target {
       animation-timeline: scroll(root);
       animation-range: 0 100vh;
     }
+  }
+
+  /* Moving between pages: the browser cross-fades the old page into the new one instead of flashing.
+     The header is named, so it stays still while only the content below it fades.
+     Browsers without this feature simply load the next page as before. */
+  @view-transition {
+    navigation: auto;
+    types: page-change;
+  }
+
+  .site-header {
+    view-transition-name: site-header;
+  }
+
+  /* Faster than the light/dark fade above, so clicking a link feels quick */
+  html:active-view-transition-type(page-change)::view-transition-group(*),
+  html:active-view-transition-type(page-change)::view-transition-old(*),
+  html:active-view-transition-type(page-change)::view-transition-new(*) {
+    animation-duration: 0.25s;
   }
 
   .option:has(input:checked)::after {
