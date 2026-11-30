@@ -43,7 +43,15 @@ function scrollToHashTarget() {
   const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
   if (target) {
     const closedTable = target.closest('details');
-    if (closedTable) closedTable.open = true;
+    if (closedTable) {
+      closedTable.classList.add('is-instant');  // open at once, without the slide, so the scroll lands on the row
+      closedTable.open = true;
+    }
+    // Highlight the linked row or reference for a moment (the fade is in css/style.css)
+    for (const old of document.querySelectorAll('.is-target')) {
+      old.classList.remove('is-target');
+    }
+    target.classList.add('is-target');
     target.scrollIntoView();
   }
 }

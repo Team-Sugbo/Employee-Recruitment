@@ -8,8 +8,15 @@ let decisions = {};
 // The Chart.js chart, created on the first render (stays null if Chart.js could not load)
 let chart = null;
 
-// Respect the visitor's "reduce motion" setting by turning chart animation off
+// Respect the visitor's "reduce motion" setting by turning chart animation and the other effects off
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Interactions that were active after the last change, so newly switched-on ones can be highlighted
+let previousInteractions = [];
+
+// The option the chart is previewing while the mouse is over it, e.g. 'V1=historical' ('' = none)
+let previewKey = '';
+const PREVIEW_HINT = 'Hover over an option to see its scores as an outline.';
 
 // ---------- Start-up ----------
 
@@ -18,6 +25,8 @@ function init() {
   buildDecisionInputs();
   buildPresetButtons();
   buildIndicatorCards();
+  buildProgress();
+  buildScoreStrip();
   document.getElementById('reset-button').addEventListener('click', resetDecisions);
   document.getElementById('copy-link-button').addEventListener('click', copyLink);
   window.addEventListener('hashchange', loadFromHash);  // someone pasted a shared link into this tab
@@ -58,8 +67,19 @@ function buildDecisionInputs() {
   container.addEventListener('change', function (event) {
     decisions[event.target.name] = event.target.value;
     setStatus('');
+    clearPreview();
     update();
   });
+
+  // Hovering an option with a mouse previews its effect on the chart; leaving the list removes the preview
+  container.addEventListener('pointerover', function (event) {
+    const option = event.target.closest('.option');
+    if (option && event.pointerType === 'mouse') {
+      const input = option.querySelector('input');
+      showPreview(input.name, input.value);
+    }
+  });
+  container.addEventListener('pointerleave', clearPreview);
 }
 
 // syncInputs(): ticks exactly the radios that match the current decisions
@@ -168,6 +188,8 @@ function update() {
   const result = computeScores(decisions);
   renderChart(result);
   renderCards(result);
+  renderScoreStrip(result);
+  renderProgress();
   renderInteractions(result);
   renderExplanations(result);
   renderTrace(result);
@@ -186,6 +208,7 @@ function renderChart(result) {
   if (typeof Chart === 'undefined') {
     canvas.parentElement.hidden = true;  // hide the empty chart area
     document.getElementById('chart-fallback').hidden = false;
+    document.getElementById('preview-note').hidden = true;  // there is no chart to preview on
     return;
   }
 
@@ -213,29 +236,47 @@ function renderChart(result) {
 
 // chartConfig(labels, bars, colors) → Chart.js settings for a horizontal bar chart on a 0–100 scale
 function chartConfig(labels, bars, colors) {
+  // Both datasets share the same bar shape; grouped: false draws them on top of each other, not side by side
+  const barShape = { borderRadius: 6, borderSkipped: false, barPercentage: 0.66, grouped: false };
   return {
     type: 'bar',
     data: {
       labels: labels,
-      datasets: [{ label: 'Score', data: bars, backgroundColor: colors, borderRadius: 4, borderSkipped: false, barPercentage: 0.7 }]
+      datasets: [
+        // The scores for the current choices
+        Object.assign({ label: 'Score', data: bars, backgroundColor: colors, order: 2 }, barShape),
+        // The hover preview (see showPreview): a dark outline drawn on top (lower order = drawn later),
+        // with a see-through white fill that lightens the part of the real bar it covers
+        Object.assign({ label: 'Preview', data: [], backgroundColor: 'rgba(255, 255, 255, 0.6)',
+          borderColor: cssVar('--ink'), borderWidth: 2, order: 1 }, barShape)
+      ]
     },
     options: {
       indexAxis: 'y',              // horizontal bars, one row per indicator
       maintainAspectRatio: false,  // fill the fixed-height .chart-box
-      animation: reduceMotion ? false : { duration: 300 },
+      animation: reduceMotion ? false : { duration: 650, easing: 'easeOutQuart' },
       plugins: {
-        legend: { display: false },  // only one series, so the heading names it
-        tooltip: { callbacks: { label: tooltipLabel } }
+        legend: { display: false },  // the heading and the note above the chart explain the bars
+        tooltip: {
+          filter: function (item) { return item.datasetIndex === 0; },  // no tooltip for the preview outline
+          callbacks: { label: tooltipLabel },
+          backgroundColor: cssVar('--ink'),
+          padding: 10,
+          cornerRadius: 8,
+          displayColors: false
+        }
       },
       scales: {
         x: {
           min: MODEL.min,
           max: MODEL.max,
+          border: { display: false },
           ticks: { stepSize: 25, color: cssVar('--ink-2') },
           grid: { color: gridColor, lineWidth: gridWidth },
           title: { display: true, text: 'Score out of 100; the dark line is the baseline (50)', color: cssVar('--ink-2') }
         },
         y: {
+          border: { display: false },
           grid: { display: false },
           ticks: { color: cssVar('--ink'), font: { weight: 600, size: 13 } }
         }
@@ -260,6 +301,36 @@ function tooltipLabel(context) {
   return score + ' out of 100 (' + formatDelta(score - MODEL.baseline) + ' from the baseline of ' + MODEL.baseline + ')';
 }
 
+// showPreview(variableId, optionId): outlines on the chart the scores this option would give, without choosing it
+function showPreview(variableId, optionId) {
+  if (decisions[variableId] === optionId) {  // already chosen, so there is nothing new to preview
+    clearPreview();
+    return;
+  }
+  const key = variableId + '=' + optionId;
+  if (chart === null || key === previewKey) return;
+  previewKey = key;
+
+  const trial = Object.assign({}, decisions);  // a copy: the real choices stay as they are
+  trial[variableId] = optionId;
+  const result = computeScores(trial);
+  chart.data.datasets[1].data = MODEL.indicators.map(function (indicator) {
+    return [MODEL.baseline, result.scores[indicator.id]];
+  });
+  chart.update();
+  document.getElementById('preview-note').textContent =
+    'Outline: the scores if you choose “' + findOption(variableId, optionId).label + '”.';
+}
+
+// clearPreview(): removes the hover outline from the chart
+function clearPreview() {
+  if (chart === null || previewKey === '') return;
+  previewKey = '';
+  chart.data.datasets[1].data = [];
+  chart.update();
+  document.getElementById('preview-note').textContent = PREVIEW_HINT;
+}
+
 // cssVar(name) → the value of a CSS custom property from style.css, so colours live in one place
 function cssVar(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -275,8 +346,10 @@ function buildIndicatorCards() {
     card.className = 'card';
     card.id = 'card-' + indicator.id;
     card.innerHTML = `
+      <span class="card-sweep" aria-hidden="true"></span>
       <h3 class="card-title"><span class="var-id">${indicator.id}</span>${indicator.name}</h3>
-      <p class="card-score"><span class="card-number"></span><span class="card-outof">/100</span></p>
+      <p class="card-score"><span class="card-number">${MODEL.baseline}</span><span class="card-outof">/100</span></p>
+      <div class="meter" aria-hidden="true"><span class="meter-bar"></span></div>
       <p class="card-band"></p>
       <p class="card-interpret"></p>`;
     container.appendChild(card);
@@ -299,10 +372,91 @@ function renderCards(result) {
     }
 
     card.className = 'card ' + changeClass(change);
-    card.querySelector('.card-number').textContent = score;
+    countTo(card.querySelector('.card-number'), score);
     card.querySelector('.card-band').innerHTML = bandText;
     card.querySelector('.card-interpret').textContent = indicator.interpret[band.key];
+
+    // The meter bar runs from the baseline (the middle of the 0–100 track) to the score
+    const bar = card.querySelector('.meter-bar');
+    bar.style.left = Math.min(score, MODEL.baseline) + '%';
+    bar.style.width = Math.abs(change) + '%';
+
+    // A scan line sweeps across the card when its score changes, so you can see what moved
+    if (card.dataset.score !== undefined && Number(card.dataset.score) !== score) {
+      sweep(card);
+    }
+    card.dataset.score = score;
   }
+}
+
+// sweep(card): plays the scan line across a card once
+function sweep(card) {
+  if (reduceMotion) return;
+  card.querySelector('.card-sweep').animate(
+    [{ transform: 'translateX(-100%)' }, { transform: 'translateX(100%)' }],
+    { duration: 900, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+  );
+}
+
+// countTo(element, target): counts the number shown in element up or down to target
+function countTo(element, target) {
+  const start = Number(element.textContent);
+  cancelAnimationFrame(element.countFrame);  // stop an earlier count that is still running
+  if (reduceMotion || isNaN(start) || start === target) {
+    element.textContent = target;
+    return;
+  }
+  const startTime = performance.now();
+  const duration = 650;
+  function tick(now) {
+    const progress = Math.min(1, (now - startTime) / duration);
+    const eased = 1 - Math.pow(1 - progress, 3);  // fast at first, then slowing down
+    element.textContent = Math.round(start + (target - start) * eased);
+    if (progress < 1) {
+      element.countFrame = requestAnimationFrame(tick);
+    }
+  }
+  element.countFrame = requestAnimationFrame(tick);
+}
+
+// buildScoreStrip(): the compact score bar pinned to the bottom of small screens (hidden on wide ones)
+function buildScoreStrip() {
+  const strip = document.getElementById('score-strip');
+  for (const indicator of MODEL.indicators) {
+    strip.insertAdjacentHTML('beforeend', `<span class="strip-chip" id="strip-${indicator.id}" title="${indicator.name}">
+        <span class="strip-id">${indicator.id}</span><span class="strip-num">${MODEL.baseline}</span></span>`);
+  }
+}
+
+// renderScoreStrip(result): updates each number and its colour in the bottom bar
+function renderScoreStrip(result) {
+  for (const indicator of MODEL.indicators) {
+    const score = result.scores[indicator.id];
+    const chip = document.getElementById('strip-' + indicator.id);
+    chip.className = 'strip-chip ' + changeClass(score - MODEL.baseline);
+    countTo(chip.querySelector('.strip-num'), score);
+  }
+}
+
+// buildProgress(): one small step per decision, next to the "Decisions" heading
+function buildProgress() {
+  const steps = document.getElementById('progress-steps');
+  for (const variable of MODEL.variables) {
+    const step = document.createElement('span');
+    step.dataset.variable = variable.id;
+    steps.appendChild(step);
+  }
+}
+
+// renderProgress(): fills one step per decision made, e.g. "3 of 7 decided"
+function renderProgress() {
+  let made = 0;
+  for (const step of document.querySelectorAll('#progress-steps span')) {
+    const done = Boolean(decisions[step.dataset.variable]);
+    step.classList.toggle('is-done', done);
+    if (done) made++;
+  }
+  document.getElementById('progress-text').textContent = made + ' of ' + MODEL.variables.length + ' decided';
 }
 
 // renderInteractions(result): lists X1–X6 and marks the ones that are switched on by the current choices
@@ -310,17 +464,19 @@ function renderInteractions(result) {
   let html = '';
   for (const interaction of MODEL.interactions) {
     const active = result.activeInteractions.includes(interaction.id);
+    const isNew = active && !previousInteractions.includes(interaction.id);  // "is-new" plays a short red pulse
     const effects = interaction.then.map(function (effect) {
       return findIndicator(effect.indicator).short + ' ' + formatDelta(effect.delta);
     });
-    html += `<li class="${active ? 'is-active' : ''}">
+    html += `<li class="${active ? 'is-active' : ''} ${isNew ? 'is-new' : ''}">
         <span class="status-tag">${active ? 'Active' : 'Off'}</span>
-        <a href="model.html#rule-${interaction.id}">${interaction.id}</a> ${interaction.name} (${effects.join(', ')})
+        <span><a href="model.html#rule-${interaction.id}">${interaction.id}</a> ${interaction.name} (${effects.join(', ')})</span>
       </li>`;
   }
   document.getElementById('interaction-list').innerHTML = html;
   document.getElementById('interaction-count').textContent =
     result.activeInteractions.length + ' of ' + MODEL.interactions.length + ' active';
+  previousInteractions = result.activeInteractions;
 }
 
 // ---------- Ethical explanations (assembled from the rules that fired) ----------

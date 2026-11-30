@@ -7,10 +7,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>References, AI Use and Contributions | Employee Recruitment</title>
   <meta name="description" content="APA 7 references linked to the simulator's rules, the group's declaration of AI use, and member contributions.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23172033'/%3E%3Crect x='15' y='5' width='2' height='22' fill='%23fff'/%3E%3Crect x='17' y='9' width='9' height='5' rx='1' fill='%234d92e6'/%3E%3Crect x='7' y='18' width='8' height='5' rx='1' fill='%23e06a6b'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ecebe6'/%3E%3Crect x='15' y='5' width='2' height='22' fill='%23000'/%3E%3Crect x='17' y='9' width='9' height='5' rx='1' fill='%231e4fa3'/%3E%3Crect x='7' y='18' width='8' height='5' rx='1' fill='%23d8431b'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Public+Sans:ital,wght@0,400..700;1,400..700&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -18,7 +18,10 @@
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="site-title" href="index.html">Employee Recruitment</a>
+      <a class="site-title" href="index.html">
+        <svg class="site-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="15" y="3" width="2" height="26" rx="1"/><rect class="mark-pass" x="19" y="7" width="10" height="7" rx="2"/><rect class="mark-fail" x="3" y="18" width="10" height="7" rx="2"/></svg>
+        Employee Recruitment
+      </a>
       <nav aria-label="Main">
         <ul class="nav-list">
           <li><a href="index.html">Home</a></li>
@@ -28,19 +31,21 @@
         </ul>
       </nav>
     </div>
+    <div class="scroll-progress" aria-hidden="true"></div>
   </header>
 
   <main id="main" class="container">
     <section class="page-intro" aria-labelledby="page-heading">
       <h1 id="page-heading">References, AI use and contributions</h1>
-      <nav class="toc" aria-label="On this page">
-        <ul>
-          <li><a href="#references">References</a></li>
-          <li><a href="#ai-use">Declaration of AI use</a></li>
-          <li><a href="#contributions">Contributions</a></li>
-        </ul>
-      </nav>
     </section>
+    <!-- "On this page" bar: pinned under the header on wide screens; js/site.js marks the current section -->
+    <nav class="toc" aria-label="On this page">
+      <ul>
+        <li><a href="#references">References</a></li>
+        <li><a href="#ai-use">Declaration of AI use</a></li>
+        <li><a href="#contributions">Contributions</a></li>
+      </ul>
+    </nav>
 
     <!-- References -->
     <section class="section" id="references" aria-labelledby="references-heading">
@@ -131,9 +136,10 @@
     </div>
   </footer>
 
-  <!-- Scripts: the model data (sources), the engine helpers and the page renderer -->
+  <!-- Scripts: the model data (sources), the engine helpers, the page renderer and the shared effects -->
   <script src="js/model.js"></script>
   <script src="js/engine.js"></script>
   <script src="js/model-page.js"></script>
+  <script src="js/site.js"></script>
 </body>
 </html>

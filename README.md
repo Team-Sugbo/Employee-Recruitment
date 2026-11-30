@@ -9,24 +9,28 @@ This website is an ethics simulator. You choose how an organization deploys an A
 It is **not** an AI screener, and it uses **no AI at runtime**. The model is fully rule-based and transparent: every score change comes from one written rule in `js/model.js`.
 
 - Live site: `https://<user>.github.io/<repo>/` *(fill in after publishing)*
-- Group: [GROUP NAME]: Acedillo, Jesfrancis L.; Dagmang, Czarina Catherine A.; Coritico, Floriven P.; Ortelano, Robert Einstein Newton V.
+- Group: Team Sugbo: Acedillo, Jesfrancis L.; Dagmang, Czarina Catherine A.; Coritico, Floriven P.; Ortelano, Robert Einstein Newton V.
 
 ## File map
 
 | File | What it does |
 |---|---|
-| `index.html` | Home: group, video walkthrough, scenario overview, stakeholders |
-| `simulator.html` | Simulator: decision inputs, chart and score cards, ethical explanation, rule trace, presets |
+| `index.html` | Home: animated hero, group, video walkthrough, scenario overview, stakeholders |
+| `simulator.html` | Simulator: decision inputs, chart (with hover preview) and score cards, ethical explanation, rule trace, presets |
 | `model.html` | How the Model Works: every table is generated from `js/model.js` |
 | `references.html` | APA 7 references (generated from `js/model.js`), declaration of AI use, contributions |
-| `css/style.css` | All styles. Colours are tokens at the top (`:root`); the chart reads them too |
+| `css/style.css` | All styles and CSS effects. Colours are tokens at the top (`:root`); the chart and the home-page animation read them too |
 | `js/model.js` | **Single source of truth:** variables V1–V7, indicators I1–I7, rules, interactions X1–X6, presets, assumptions, limitations, sources |
 | `js/engine.js` | `computeScores(decisions)`: scoring in four numbered steps, plus small lookup and text helpers |
 | `js/simulator.js` | UI for `simulator.html`: input change → recompute → render every panel; URL hash for sharing |
 | `js/model-page.js` | Builds the tables on `model.html` and the reference list on `references.html` from `js/model.js` |
+| `js/hero.js` | The animated "AI screen" on the home page. Decorative only: its numbers are for the picture, not the model |
+| `js/site.js` | Small effects shared by every page: section headings scanned into view, and the current section marked in the "On this page" bar |
 | `.tours/how-the-simulator-works.tour` | A step-by-step code walkthrough (open with the CodeTour extension in VS Code) |
 
-Script order matters: each page loads `model.js`, then `engine.js`, then its page script.
+Script order matters: each page loads `model.js`, then `engine.js`, then its page script, then `site.js` last. The home page loads only `hero.js` and `site.js`.
+
+Every effect respects the visitor's "reduce motion" setting: the hero becomes a still picture, headings and scores appear without animation.
 
 ## How the scoring works
 
@@ -66,7 +70,7 @@ python -m http.server 8000
 # then open http://localhost:8000/
 ```
 
-Opening `index.html` directly also works. Chart.js and the Public Sans font load from CDNs, so you need an internet connection for the chart and font; without it, the simulator shows the scores as cards and a text note instead of the chart.
+Opening `index.html` directly also works. Chart.js and the fonts (Bricolage Grotesque and Public Sans) load from CDNs, so you need an internet connection for the chart and fonts; without it, the simulator shows the scores as cards and a text note instead of the chart.
 
 ## Publish on GitHub Pages
 
@@ -78,7 +82,6 @@ All paths in the site are relative, so it works under the `/<repo>/` sub-path.
 
 ## Before submitting: placeholders to fill in
 
-- `[GROUP NAME]` in `index.html` and this README
 - The final title, if the group changes the working title "Employee Recruitment": the header link and `<title>` on all four pages, the home page heading and subtitle, and this README
 - `[YOUTUBE_VIDEO_ID]` in `index.html` (the part after `watch?v=` in the YouTube link)
 - `[TO BE COMPLETED BY GROUP]` in the AI-use declaration and `[ROLE]` / `[SPECIFIC CONTRIBUTIONS]` in `references.html`

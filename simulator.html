@@ -7,18 +7,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Simulator | Employee Recruitment</title>
   <meta name="description" content="Choose how an organization deploys AI screening of job applicants and see the ethical consequences, rule by rule.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23172033'/%3E%3Crect x='15' y='5' width='2' height='22' fill='%23fff'/%3E%3Crect x='17' y='9' width='9' height='5' rx='1' fill='%234d92e6'/%3E%3Crect x='7' y='18' width='8' height='5' rx='1' fill='%23e06a6b'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ecebe6'/%3E%3Crect x='15' y='5' width='2' height='22' fill='%23000'/%3E%3Crect x='17' y='9' width='9' height='5' rx='1' fill='%231e4fa3'/%3E%3Crect x='7' y='18' width='8' height='5' rx='1' fill='%23d8431b'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Public+Sans:ital,wght@0,400..700;1,400..700&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="page-simulator">
   <!-- Navigation (same on every page) -->
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="site-title" href="index.html">Employee Recruitment</a>
+      <a class="site-title" href="index.html">
+        <svg class="site-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="15" y="3" width="2" height="26" rx="1"/><rect class="mark-pass" x="19" y="7" width="10" height="7" rx="2"/><rect class="mark-fail" x="3" y="18" width="10" height="7" rx="2"/></svg>
+        Employee Recruitment
+      </a>
       <nav aria-label="Main">
         <ul class="nav-list">
           <li><a href="index.html">Home</a></li>
@@ -28,6 +31,7 @@
         </ul>
       </nav>
     </div>
+    <div class="scroll-progress" aria-hidden="true"></div>
   </header>
 
   <main id="main">
@@ -38,8 +42,8 @@
       <div class="toolbar">
         <span class="toolbar-label" id="presets-label">Try a preset:</span>
         <div class="button-group" id="preset-buttons" role="group" aria-labelledby="presets-label"></div>
-        <button type="button" class="button" id="reset-button">Reset</button> <!-- click handler added in js/simulator.js init(); design-qa: allow BUTTON_NO_ACTION -->
-        <button type="button" class="button" id="copy-link-button">Copy link to this setup</button> <!-- click handler added in js/simulator.js init(); design-qa: allow BUTTON_NO_ACTION -->
+        <button type="button" class="button button-ghost" id="reset-button">Reset</button> <!-- click handler added in js/simulator.js init(); design-qa: allow BUTTON_NO_ACTION -->
+        <button type="button" class="button button-ghost" id="copy-link-button">Copy link to this setup</button> <!-- click handler added in js/simulator.js init(); design-qa: allow BUTTON_NO_ACTION -->
       </div>
       <p class="toolbar-status" id="toolbar-status" role="status" aria-live="polite"></p>
       <noscript><p>The simulator needs JavaScript. The rules are also listed on <a href="model.html">How the Model Works</a>.</p></noscript>
@@ -48,18 +52,24 @@
     <div class="container sim-layout">
       <!-- Decision interface -->
       <section aria-labelledby="decisions-heading">
-        <h2 id="decisions-heading">Decisions</h2>
+        <div class="section-head">
+          <h2 id="decisions-heading">Decisions</h2>
+          <!-- Filled by renderProgress() in js/simulator.js -->
+          <p class="progress"><span class="progress-steps" id="progress-steps" aria-hidden="true"></span><span id="progress-text"></span></p>
+        </div>
         <div id="decision-inputs"></div>
       </section>
 
       <!-- Dashboard -->
       <section class="dashboard" aria-labelledby="dashboard-heading">
         <h2 id="dashboard-heading">Consequence dashboard</h2>
-        <p class="small">Bars grow from 50: right (blue) is better, left (red) is worse.</p>
+        <p class="small">Bars grow from 50: right (blue) is better, left (orange-red) is worse.</p>
         <div class="chart-box">
           <canvas id="score-chart" role="img" aria-label="Bar chart of indicator scores"></canvas>
         </div>
         <p class="chart-fallback" id="chart-fallback" hidden>The chart library could not load. The indicator scores below show the same numbers.</p>
+        <!-- Hover hint, replaced by the preview text while the mouse is over an option (hidden on touch screens) -->
+        <p class="preview-note" id="preview-note">Hover over an option to see its scores as an outline.</p>
         <h3>Interactions <span class="small" id="interaction-count"></span></h3>
         <p class="small">Extra effects when two choices are combined.</p>
         <ul class="interaction-list" id="interaction-list"></ul>
@@ -78,11 +88,11 @@
       <h2 id="explain-heading">Ethical explanation</h2>
       <p>Built from the rules your choices triggered.</p>
       <div class="explain-grid">
-        <div class="explain-col">
+        <div class="explain-col explain-gains">
           <h3>Who gains</h3>
           <div id="who-gains"></div>
         </div>
-        <div class="explain-col">
+        <div class="explain-col explain-losses">
           <h3>Who loses</h3>
           <div id="who-loses"></div>
         </div>
@@ -118,16 +128,21 @@
     </section>
   </main>
 
+  <!-- Small screens only: the current scores pinned to the bottom (filled by js/simulator.js; the
+       screen-reader announcer above already reads the scores, so this copy is hidden from screen readers) -->
+  <div class="score-strip" id="score-strip" aria-hidden="true"></div>
+
   <footer class="site-footer">
     <div class="container">
       <p>IS 201 Technology and Society final project. A rule-based simulator with no AI at runtime; all weights are hypothetical. See <a href="references.html">References &amp; AI Use</a>.</p>
     </div>
   </footer>
 
-  <!-- Scripts: Chart.js (pinned version with integrity check), then the model, the engine and the simulator UI -->
+  <!-- Scripts: Chart.js (pinned version with integrity check), then the model, the engine, the simulator UI and the shared effects -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
   <script src="js/model.js"></script>
   <script src="js/engine.js"></script>
   <script src="js/simulator.js"></script>
+  <script src="js/site.js"></script>
 </body>
 </html>

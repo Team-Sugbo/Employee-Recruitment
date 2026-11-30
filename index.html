@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <!-- index.html: Home page. Group details, scenario overview, stakeholders and the video walkthrough.
-     Static content only; shares css/style.css with the other three pages. -->
+     Static content; js/hero.js draws the animated "AI screen" and js/site.js adds the shared effects. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Employee Recruitment: AI Screening and Shortlisting of Job Applicants</title>
   <meta name="description" content="An IS 201 Technology and Society ethics simulator: how the way an organization deploys AI screening of job applicants affects equity, accountability, privacy, sustainability and more.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23172033'/%3E%3Crect x='15' y='5' width='2' height='22' fill='%23fff'/%3E%3Crect x='17' y='9' width='9' height='5' rx='1' fill='%234d92e6'/%3E%3Crect x='7' y='18' width='8' height='5' rx='1' fill='%23e06a6b'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ecebe6'/%3E%3Crect x='15' y='5' width='2' height='22' fill='%23000'/%3E%3Crect x='17' y='9' width='9' height='5' rx='1' fill='%231e4fa3'/%3E%3Crect x='7' y='18' width='8' height='5' rx='1' fill='%23d8431b'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Public+Sans:ital,wght@0,400..700;1,400..700&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -18,7 +18,10 @@
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="site-title" href="index.html">Employee Recruitment</a>
+      <a class="site-title" href="index.html">
+        <svg class="site-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="15" y="3" width="2" height="26" rx="1"/><rect class="mark-pass" x="19" y="7" width="10" height="7" rx="2"/><rect class="mark-fail" x="3" y="18" width="10" height="7" rx="2"/></svg>
+        Employee Recruitment
+      </a>
       <nav aria-label="Main">
         <ul class="nav-list">
           <li><a href="index.html" aria-current="page">Home</a></li>
@@ -28,37 +31,59 @@
         </ul>
       </nav>
     </div>
+    <div class="scroll-progress" aria-hidden="true"></div>
   </header>
 
   <main id="main">
-    <!-- Hero and group details -->
-    <section class="container hero two-col">
-      <div>
+    <!-- Hero: title, introduction and the animated screen -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="container">
         <!-- Working title; the group will choose the final one -->
-        <h1>Employee Recruitment</h1>
-        <p class="subtitle">AI screening and shortlisting of job applicants</p>
-        <p class="lede">An employer uses AI to screen job applicants. Choose how it sets up the tool, then see who gains, who loses, and which values are traded off.</p>
-        <div class="button-row">
-          <a class="button button-primary" href="simulator.html">Open the simulator</a>
-          <a class="button" href="model.html">See how the model works</a>
+        <h1 class="hero-title" id="hero-heading"><span class="scan-text">Employee Recruitment</span></h1>
+        <div class="hero-body">
+          <div class="hero-copy">
+            <p class="subtitle hero-rise">AI screening and shortlisting of job applicants</p>
+            <p class="lede hero-rise rise-1">An employer uses AI to screen job applicants. Choose how it sets up the tool, then see who gains, who loses, and which values are traded off.</p>
+            <div class="button-row hero-rise rise-2">
+              <a class="button button-primary" href="simulator.html">Open the simulator</a>
+              <a class="button" href="model.html">See how the model works</a>
+            </div>
+          </div>
+          <!-- Decorative animation drawn by js/hero.js; the caption says what it shows -->
+          <figure class="field hero-rise rise-3">
+            <div class="field-stage" aria-hidden="true">
+              <canvas id="field-canvas"></canvas>
+              <span class="field-label field-label-queue">Applicants</span>
+              <span class="field-label field-label-gate">AI screen</span>
+              <span class="field-label field-label-pass">Shortlisted</span>
+              <span class="field-label field-label-fail">Rejected</span>
+            </div>
+            <figcaption>Illustration: each dot is an applicant. The same rule rejects the ringed group more often.</figcaption>
+          </figure>
         </div>
       </div>
-      <aside class="group-credit" aria-labelledby="group-heading">
-        <h2 id="group-heading"><span class="todo">[GROUP NAME]</span></h2>
-        <ul class="members" aria-label="Group members">
-          <li>Acedillo, Jesfrancis L.</li>
-          <li>Dagmang, Czarina Catherine A.</li>
-          <li>Coritico, Floriven P.</li>
-          <li>Ortelano, Robert Einstein Newton V.</li>
-        </ul>
+    </section>
+
+    <!-- Group details -->
+    <section class="container rail section credit" aria-labelledby="group-heading">
+      <div class="rail-head">
+        <h2 id="group-heading">Team Sugbo</h2>
         <p class="small">IS 201 Technology and Society, final group project.</p>
-      </aside>
+      </div>
+      <ul class="members" aria-label="Group members">
+        <li>Acedillo, Jesfrancis L.</li>
+        <li>Dagmang, Czarina Catherine A.</li>
+        <li>Coritico, Floriven P.</li>
+        <li>Ortelano, Robert Einstein Newton V.</li>
+      </ul>
     </section>
 
     <!-- Video walkthrough -->
-    <section class="container section" aria-labelledby="video-heading">
-      <h2 id="video-heading">Video walkthrough</h2>
-      <p>A walkthrough of the simulator and the three demo presets.</p>
+    <section class="container rail section" aria-labelledby="video-heading">
+      <div class="rail-head">
+        <h2 id="video-heading">Video walkthrough</h2>
+        <p>A walkthrough of the simulator and the three demo presets.</p>
+      </div>
       <!-- Replace [YOUTUBE_VIDEO_ID] with the ID from the YouTube link, e.g. youtube.com/watch?v=ABC123 → ABC123 -->
       <div class="video-frame">
         <iframe
@@ -72,17 +97,24 @@
     </section>
 
     <!-- Scenario overview -->
-    <section class="container section" aria-labelledby="scenario-heading">
-      <h2 id="scenario-heading">The scenario</h2>
-      <h3>Context</h3>
-      <p>Many employers let software read CVs, rank candidates or score video interviews before a recruiter looks. The tools promise speed, but the data and rules people choose decide who gets an interview. In 2018, Amazon scrapped a recruiting tool that had learned to penalize CVs containing the word “women’s” (Dastin, 2018).</p>
-      <h3>Why it matters to society</h3>
-      <p>Hiring controls access to income and careers. A screening tool applies one logic to thousands of applicants, so a single biased rule does harm at scale, out of sight. New York City now requires bias audits of hiring tools (Local Law 144), the EU AI Act treats recruitment AI as high-risk (Annex III), and the Philippine Data Privacy Act gives people a right to information about automated decisions (RA 10173, Sec. 16).</p>
+    <section class="container rail section" aria-labelledby="scenario-heading">
+      <div class="rail-head">
+        <h2 id="scenario-heading">The scenario</h2>
+      </div>
+      <div class="prose">
+        <p class="pull">In 2018, Amazon scrapped a recruiting tool that had learned to penalize CVs containing the word “women’s” (Dastin, 2018).</p>
+        <h3>Context</h3>
+        <p>Many employers let software read CVs, rank candidates or score video interviews before a recruiter looks. The tools promise speed, but the data and rules people choose decide who gets an interview.</p>
+        <h3>Why it matters to society</h3>
+        <p>Hiring controls access to income and careers. A screening tool applies one logic to thousands of applicants, so a single biased rule does harm at scale, out of sight. New York City now requires bias audits of hiring tools (Local Law 144), the EU AI Act treats recruitment AI as high-risk (Annex III), and the Philippine Data Privacy Act gives people a right to information about automated decisions (RA 10173, Sec. 16).</p>
+      </div>
     </section>
 
     <!-- Stakeholders -->
-    <section class="container section" aria-labelledby="stakeholders-heading">
-      <h2 id="stakeholders-heading">Who is affected</h2>
+    <section class="container rail section" aria-labelledby="stakeholders-heading">
+      <div class="rail-head">
+        <h2 id="stakeholders-heading">Who is affected</h2>
+      </div>
       <dl class="stakeholders">
         <div>
           <dt>Applicants</dt>
@@ -117,5 +149,9 @@
       <p>IS 201 Technology and Society final project. A rule-based simulator with no AI at runtime; all weights are hypothetical. See <a href="references.html">References &amp; AI Use</a>.</p>
     </div>
   </footer>
+
+  <!-- Scripts: the hero animation, then the effects shared by every page -->
+  <script src="js/hero.js"></script>
+  <script src="js/site.js"></script>
 </body>
 </html>
