@@ -242,6 +242,9 @@ function redrawChart() {
   chart.destroy();
   chart = null;
   renderChart(computeScores(decisions));
+  // Show the new colours straight away instead of growing the bars again, so the page fades over smoothly
+  chart.stop();
+  chart.update('none');
 }
 
 // chartConfig(labels, bars, colors) → Chart.js settings for a horizontal bar chart on a 0–100 scale

@@ -24,11 +24,26 @@ function applyTheme(theme) {
   document.dispatchEvent(new CustomEvent('themechange'));
 }
 
-applyTheme(savedTheme() || (deviceDark.matches ? 'dark' : 'light'));
+// fadeToTheme(theme): like applyTheme, but the old colours fade smoothly into the new ones.
+// The browser takes a picture of the page, switches the theme, then cross-fades the picture into the new page
+// (a "view transition"; its speed is set in css/style.css). Browsers without it, or with reduce motion on, switch at once.
+function fadeToTheme(theme) {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || reduceMotion) {
+    applyTheme(theme);
+    return;
+  }
+  const transition = document.startViewTransition(function () { applyTheme(theme); });
+  // If the browser skips the fade (e.g. the tab is hidden), the theme has still changed, so there is nothing to report
+  transition.ready.catch(function () {});
+  transition.finished.catch(function () {});
+}
+
+applyTheme(savedTheme() || (deviceDark.matches ? 'dark' : 'light'));  // first paint: no fade
 
 // If the device itself switches (e.g. automatic dark mode at night) and no choice is saved, follow it
 deviceDark.addEventListener('change', function () {
-  if (!savedTheme()) applyTheme(deviceDark.matches ? 'dark' : 'light');
+  if (!savedTheme()) fadeToTheme(deviceDark.matches ? 'dark' : 'light');
 });
 
 // The header switch: flips the theme and remembers the choice for the other pages and later visits
@@ -44,6 +59,6 @@ document.addEventListener('DOMContentLoaded', function () {
     } catch (error) {
       // Storage is blocked: the switch still works, but only until the page is left
     }
-    applyTheme(next);
+    fadeToTheme(next);
   });
 });
