@@ -613,9 +613,10 @@ code {
     transition: opacity 0.45s var(--ease-out) 0.3s;
   }
 
-  /* The page behind the open menu does not scroll */
-  .menu-open,
-  .menu-open body {
+  /* The page behind the open menu does not scroll. Only <html> is locked: hiding overflow on <body> as well
+     makes <body> its own scroll box, so the sticky header snaps back to the top of the page, out of view,
+     taking the close button with it. */
+  .menu-open {
     overflow: hidden;
   }
 }
