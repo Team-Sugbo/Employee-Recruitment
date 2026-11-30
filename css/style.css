@@ -1584,6 +1584,19 @@ tbody tr.is-target {
   }
 }
 
+/* Parallax drift for the home hero (used in the motion block below) */
+@keyframes drift-up {
+  to {
+    translate: 0 -14vh;
+  }
+}
+
+@keyframes drift-down {
+  to {
+    translate: 0 4vh;
+  }
+}
+
 @keyframes row-scan {
   0% {
     left: -90px;
@@ -1634,6 +1647,29 @@ tbody tr.is-target {
 
   .rise-3 {
     --i: 3;
+  }
+
+  /* Parallax: as the hero scrolls away, the title moves a little faster than the page and the screen
+     a little slower, so they seem to sit at different depths. The scroll position drives it, not a timer.
+     It moves `translate`, which the rise animation above leaves alone. Browsers without scroll timelines skip it. */
+  @supports (animation-timeline: scroll()) {
+    .hero-title {
+      animation: drift-up linear both;
+    }
+
+    /* The screen and its caption move together */
+    .hero .field-stage,
+    .hero .field figcaption {
+      animation: drift-down linear both;
+    }
+
+    /* The motion runs over the first screen-height of scrolling (set after `animation`, which resets them) */
+    .hero-title,
+    .hero .field-stage,
+    .hero .field figcaption {
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
   }
 
   .option:has(input:checked)::after {
