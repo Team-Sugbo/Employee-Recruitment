@@ -1,6 +1,6 @@
 /* style.css: shared styles for all four pages (index, simulator, model, references).
    Colours are tokens below. simulator.js reads --gain, --loss, --ink, --ink-2, --rule and --font for the chart;
-   hero.js reads --ink, --gain and --loss for the home-page animation.
+   hero.js reads --ink, --gain, --loss and --highlight for the home-page animation.
    Design idea: "the screen", drawn like a CV marked up on office paper: black ink, cobalt pen for
    shortlisted / better, vermilion stamp for rejected / worse, highlighter yellow for "look here".
    Every effect is a scan line passing over something. */
@@ -277,36 +277,24 @@ code {
 .nav-list a {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
   min-height: 40px;
   padding: 0 12px;
-  border-radius: 999px;
   color: var(--ink-2);
   font-size: 0.875rem;
   font-weight: 600;
   white-space: nowrap;
   text-decoration: none;
-  transition: color 0.2s, background-color 0.2s, box-shadow 0.2s;
+  transition: color 0.2s;
 }
 
-.nav-list a:hover {
-  color: var(--ink);
-  background: rgba(0, 0, 0, 0.06);
-}
-
+/* The current page: black text (the other links are grey) */
 .nav-list a[aria-current="page"] {
   color: var(--ink);
-  background: var(--surface);
-  box-shadow: 0 0 0 1px var(--rule);
 }
 
-/* A small black dot marks the current page */
-.nav-list a[aria-current="page"]::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ink);
+/* Hover: the link text simply turns red */
+.nav-list a:hover {
+  color: var(--loss-text);
 }
 
 /* Reading progress: a thin black line under the header that fills as you scroll (where supported) */
@@ -431,13 +419,6 @@ code {
   display: block;
 }
 
-.hero-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 40px;
-  align-items: end;
-}
-
 .subtitle {
   max-width: 22ch;
   margin: 0 0 16px;
@@ -446,6 +427,13 @@ code {
   font-weight: 560;
   line-height: 1.15;
   letter-spacing: -0.025em;
+}
+
+.hero-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  align-items: end;
 }
 
 /* The animated "AI screen" (drawn by js/hero.js) */
@@ -502,7 +490,7 @@ code {
   color: var(--gain-text);
 }
 
-/* Rejected dots pile up at the bottom, just right of the gate; the label sits just left of it */
+/* Rejected dots settle in a band at the bottom, just right of the gate; the label sits just left of it */
 .field-label-fail {
   right: calc(100% - var(--gate) + 14px);
   bottom: 16px;

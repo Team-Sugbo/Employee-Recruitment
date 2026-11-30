@@ -8,8 +8,8 @@ This website is an ethics simulator. You choose how an organization deploys an A
 
 It is **not** an AI screener, and it uses **no AI at runtime**. The model is fully rule-based and transparent: every score change comes from one written rule in `js/model.js`.
 
-- Live site: `https://<user>.github.io/<repo>/` *(fill in after publishing)*
-- Group: Team Sugbo: Acedillo, Jesfrancis L.; Dagmang, Czarina Catherine A.; Coritico, Floriven P.; Ortelano, Robert Einstein Newton V.
+- Live site: https://team-sugbo.github.io/Employee-Recruitment/
+- Group: Team Sugbo: Acedillo, Jesfrancis L.; Dagmang, Czarina Catherine A.; Coritico, Floriven P.; Ortelano, Robert Einstein Newton V.; Palapar, Ronson Rey A.
 
 ## File map
 
@@ -24,7 +24,7 @@ It is **not** an AI screener, and it uses **no AI at runtime**. The model is ful
 | `js/engine.js` | `computeScores(decisions)`: scoring in four numbered steps, plus small lookup and text helpers |
 | `js/simulator.js` | UI for `simulator.html`: input change → recompute → render every panel; URL hash for sharing |
 | `js/model-page.js` | Builds the tables on `model.html` and the reference list on `references.html` from `js/model.js` |
-| `js/hero.js` | The animated "AI screen" on the home page. Decorative only: its numbers are for the picture, not the model |
+| `js/hero.js` | The animated "AI screen" on the home page: dots drift slowly through a gate and ease into shortlisted or rejected. Decorative only: its numbers are for the picture, not the model |
 | `js/site.js` | Small effects shared by every page: section headings scanned into view, and the current section marked in the "On this page" bar |
 | `.tours/how-the-simulator-works.tour` | A step-by-step code walkthrough (open with the CodeTour extension in VS Code) |
 
@@ -86,7 +86,6 @@ All paths in the site are relative, so it works under the `/<repo>/` sub-path.
 - `[YOUTUBE_VIDEO_ID]` in `index.html` (the part after `watch?v=` in the YouTube link)
 - `[TO BE COMPLETED BY GROUP]` in the AI-use declaration and `[ROLE]` / `[SPECIFIC CONTRIBUTIONS]` in `references.html`
 - Every `[VERIFY]` note on `references.html` (open each source and confirm the flagged detail)
-- The live site URL at the top of this README
 
 ## Requirements checklist
 
