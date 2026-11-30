@@ -15,3 +15,4 @@ node_modules/
 # Local test output
 shots/
 *.tmp
+.playwright-mcp/
