@@ -23,13 +23,19 @@
         <svg class="site-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="15" y="3" width="2" height="26" rx="1"/><rect class="mark-pass" x="19" y="7" width="10" height="7" rx="2"/><rect class="mark-fail" x="3" y="18" width="10" height="7" rx="2"/></svg>
         Employee Recruitment
       </a>
-      <nav aria-label="Main">
+      <!-- Small screens: opens the links as a full-screen menu (js/site.js); hidden until the script runs -->
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" hidden>
+        <span class="menu-label">Menu</span>
+        <span class="menu-icon" aria-hidden="true"></span>
+      </button>
+      <nav id="site-nav" aria-label="Main">
         <ul class="nav-list">
-          <li><a href="index.html" aria-current="page">Home</a></li>
-          <li><a href="simulator.html">Simulator</a></li>
-          <li><a href="model.html">How the Model Works</a></li>
-          <li><a href="references.html">References &amp; AI Use</a></li>
+          <li><a href="index.html" aria-current="page">Home<span class="nav-note" aria-hidden="true">The scenario, team and video</span></a></li>
+          <li><a href="simulator.html">Simulator<span class="nav-note" aria-hidden="true">Make seven choices, see the scores</span></a></li>
+          <li><a href="model.html">How the Model Works<span class="nav-note" aria-hidden="true">Every rule, weight and source</span></a></li>
+          <li><a href="references.html">References &amp; AI Use<span class="nav-note" aria-hidden="true">Sources and our AI-use declaration</span></a></li>
         </ul>
+        <a class="button button-primary nav-cta" href="simulator.html">Open the simulator <span aria-hidden="true">→</span></a>
       </nav>
       <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Dark mode" hidden>
         <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 1.75a8.25 8.25 0 0 0 0 16.5z" fill="currentColor"/></svg>

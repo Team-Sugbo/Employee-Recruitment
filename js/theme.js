@@ -3,6 +3,10 @@
 // css/style.css swaps the colour tokens on <html data-theme="dark">. hero.js and simulator.js repaint their
 // canvas when they hear the 'themechange' event.
 
+// Tells css/style.css that scripts run, so small screens get the menu button (js/site.js) instead of the plain link grid.
+// It is set here, in the <head>, so the page never flashes the grid first.
+document.documentElement.classList.add('js');
+
 const THEME_KEY = 'theme';
 const deviceDark = window.matchMedia('(prefers-color-scheme: dark)');
 

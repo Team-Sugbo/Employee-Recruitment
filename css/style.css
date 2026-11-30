@@ -377,6 +377,365 @@ code {
   transform: rotate(180deg);
 }
 
+/* ---------- Small screens: menu button and full-screen menu (js/site.js) ----------
+   Without JavaScript, or from 768px up, the links stay a plain list and these extras are hidden. */
+.menu-toggle,
+.nav-note,
+.nav-cta.button {
+  display: none;  /* .button is set later in this file, so the CTA needs the extra class to stay hidden */
+}
+
+@media (max-width: 767px) {
+  /* One slim row (title, Menu button, dark mode switch) that stays pinned to the top while you scroll */
+  .js .site-header {
+    position: sticky;
+    top: 0;
+  }
+
+  .js .header-inner {
+    flex-wrap: nowrap;
+    gap: 4px;
+    min-height: var(--header-h);
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .js .site-title {
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+
+  /* A round black button with just the icon; the word "Menu"/"Close" is kept for screen readers only */
+  .js .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;  /* never squeezed by a long title */
+    width: 44px;
+    height: 44px;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--on-ink);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .js .menu-toggle[hidden] {
+    display: none;
+  }
+
+  /* Two lines that turn into an X when the menu is open */
+  .menu-icon {
+    position: relative;
+    width: 16px;
+    height: 10px;
+  }
+
+  .menu-icon::before,
+  .menu-icon::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    transition: top 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+  }
+
+  .menu-icon::before {
+    top: 0;
+  }
+
+  .menu-icon::after {
+    top: 8px;
+  }
+
+  .menu-toggle[aria-expanded="true"] .menu-icon::before {
+    top: 4px;
+    transform: rotate(45deg);
+  }
+
+  .menu-toggle[aria-expanded="true"] .menu-icon::after {
+    top: 4px;
+    transform: rotate(-45deg);
+  }
+
+  .js .theme-toggle {
+    margin-right: -8px;
+  }
+
+  /* The menu fills the screen under the header */
+  .js .header-inner nav {
+    position: fixed;
+    top: var(--header-h);
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 8px var(--gutter) calc(24px + env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--paper);
+    visibility: hidden;
+    clip-path: inset(0 0 100% 0);  /* closed: rolled up to the header line */
+    transition: clip-path 0.3s var(--ease-out), visibility 0s linear 0.3s;
+  }
+
+  /* Open: the menu unrolls downwards, like a page coming out of a scanner */
+  .menu-open .header-inner nav {
+    visibility: visible;
+    clip-path: inset(0 0 -1px 0);
+    transition: clip-path 0.5s var(--ease-out), visibility 0s;
+  }
+
+  /* Keep the open menu above the simulator's score bar */
+  .menu-open .site-header {
+    z-index: 40;
+  }
+
+  /* Big numbered links, each with a one-line note */
+  .js .nav-list {
+    display: block;
+    width: auto;
+    margin: 0;
+    counter-reset: nav;
+  }
+
+  .js .nav-list li {
+    counter-increment: nav;
+    border-bottom: 1px solid var(--rule);
+    opacity: 0;
+    translate: 0 14px;
+    transition: opacity 0.2s, translate 0.2s;
+  }
+
+  .menu-open .nav-list li {
+    opacity: 1;
+    translate: 0;
+    transition: opacity 0.45s var(--ease-out), translate 0.55s var(--ease-out);
+    transition-delay: calc(0.08s + var(--n) * 0.05s);
+  }
+
+  .js .nav-list li:nth-child(1) { --n: 0; }
+  .js .nav-list li:nth-child(2) { --n: 1; }
+  .js .nav-list li:nth-child(3) { --n: 2; }
+  .js .nav-list li:nth-child(4) { --n: 3; }
+
+  .js .nav-list a {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    align-items: baseline;
+    row-gap: 6px;
+    min-height: 0;
+    padding: 20px 0;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 8.5vw, 2.25rem);
+    font-weight: 750;
+    font-stretch: 88%;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+    white-space: normal;
+  }
+
+  /* The number: 01, 02, … */
+  .js .nav-list a::before {
+    content: counter(nav, decimal-leading-zero);
+    grid-row: span 3;
+    font-family: var(--font);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-stretch: normal;
+    letter-spacing: 0;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .js .nav-note {
+    display: block;
+    grid-column: 2;
+    font-family: var(--font);
+    font-size: 0.9375rem;
+    font-weight: 400;
+    font-stretch: normal;
+    letter-spacing: 0;
+    line-height: 1.35;
+    color: var(--ink-2);
+  }
+
+  /* The current page gets a highlighter tag (screen readers already hear "current page") */
+  .js .nav-list a[aria-current="page"]::after {
+    content: "You are here" / "";
+    grid-column: 2;
+    justify-self: start;
+    margin-top: 4px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--highlight);
+    font-family: var(--font);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-stretch: normal;
+    letter-spacing: 0;
+    line-height: 1.5;
+  }
+
+  .js .nav-list a:active {
+    color: var(--loss-text);
+  }
+
+  /* The main action, at the bottom where a thumb reaches it */
+  .js .nav-list {
+    margin-bottom: 28px;
+  }
+
+  .js .nav-cta {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex: none;
+    min-height: 56px;
+    margin-top: auto;  /* pushed to the bottom of the menu */
+    font-size: 1.0625rem;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .menu-open .nav-cta {
+    opacity: 1;
+    transition: opacity 0.45s var(--ease-out) 0.3s;
+  }
+
+  /* The page behind the open menu does not scroll */
+  .menu-open,
+  .menu-open body {
+    overflow: hidden;
+  }
+}
+
+/* The narrowest phones: a slightly smaller title, so it does not touch the menu button */
+@media (max-width: 359px) {
+  .js .site-title {
+    gap: 8px;
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .js .menu-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Back to top: a round button that appears once you have scrolled down (js/site.js) ----------
+   The ring around the arrow fills as you scroll, like the reading line under the header. */
+.to-top {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 25;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+  box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 16px;
+  scale: 0.85;
+  transition: opacity 0.25s, translate 0.35s var(--ease-out), scale 0.35s var(--ease-out), visibility 0s linear 0.35s;
+}
+
+.to-top.is-shown {
+  opacity: 1;
+  visibility: visible;
+  translate: 0;
+  scale: 1;
+  transition: opacity 0.3s, translate 0.5s var(--ease-out), scale 0.5s var(--ease-spring), visibility 0s;
+}
+
+.to-top:hover {
+  background: var(--ink-hover);
+}
+
+.to-top:active {
+  scale: 0.92;
+}
+
+.to-top-arrow {
+  width: 20px;
+  height: 20px;
+  transition: translate 0.35s var(--ease-spring);
+}
+
+.to-top:hover .to-top-arrow {
+  translate: 0 -2px;
+}
+
+.to-top-ring {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;  /* start filling from the top */
+  fill: none;
+  stroke-width: 2;
+}
+
+.to-top-ring .track {
+  stroke: var(--on-ink-2);
+  opacity: 0.35;
+}
+
+.to-top-ring .fill {
+  stroke: var(--on-ink);
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+@supports (animation-timeline: scroll()) {
+  .to-top-ring .fill {
+    animation: ring-fill linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+/* Browsers without scroll timelines show no ring at all, rather than one that never moves */
+@supports not (animation-timeline: scroll()) {
+  .to-top-ring {
+    display: none;
+  }
+}
+
+@keyframes ring-fill {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Hidden while the menu is open */
+.menu-open .to-top {
+  opacity: 0;
+  visibility: hidden;
+}
+
 /* Switching light/dark: the old page cross-fades into the new one (started by js/theme.js) */
 ::view-transition-group(*),
 ::view-transition-old(*),
@@ -1855,6 +2214,11 @@ tbody tr.is-target {
     padding-bottom: 92px;
   }
 
+  /* The back-to-top button sits just above the score bar instead of on top of it */
+  .page-simulator .to-top {
+    bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+
   .page-simulator .score-strip {
     position: fixed;
     left: 10px;
@@ -1876,6 +2240,7 @@ tbody tr.is-target {
 
 @media print {
   .site-header,
+  .to-top,
   .score-strip,
   .skip-link,
   .video-frame {
