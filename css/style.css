@@ -1,6 +1,6 @@
 /* style.css: shared styles for all four pages (index, simulator, model, references).
    Colours are tokens below, with a second set for dark mode. simulator.js reads --gain, --loss, --ink, --on-ink,
-   --ink-2, --rule, --preview-fill and --font for the chart; hero.js reads --ink, --gain, --loss and --highlight
+   --ink-2, --rule, --surface, --zone-low, --zone-high and --font for the chart; hero.js reads --ink, --gain, --loss and --highlight
    for the home-page animation. Both repaint when js/theme.js switches between light and dark.
    Design idea: "the screen", drawn like a CV marked up on office paper: black ink, cobalt pen for
    shortlisted / better, vermilion stamp for rejected / worse, highlighter yellow for "look here".
@@ -32,7 +32,8 @@
   --wash: rgba(0, 0, 0, 0.06);           /* a faint shade for hover and the scan line */
   --sheen: rgba(255, 255, 255, 0.3);     /* the light sweep across the primary button */
   --on-ink-2: rgba(255, 255, 255, 0.72); /* secondary text on an ink background */
-  --preview-fill: rgba(255, 255, 255, 0.6);  /* simulator.js: fill of the chart's hover preview */
+  --zone-low: #fae5dd;       /* simulator.js: the chart's shaded Concern zone (0–34) */
+  --zone-high: #e2e8f4;      /* simulator.js: the chart's shaded Strong zone (65–100) */
   --font: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: "Archivo", "Public Sans", system-ui, sans-serif;
   --radius-s: 8px;    /* tags and small controls */
@@ -72,7 +73,8 @@
   --wash: rgba(255, 255, 255, 0.07);
   --sheen: rgba(255, 255, 255, 0.6);
   --on-ink-2: rgba(21, 20, 18, 0.7);
-  --preview-fill: rgba(21, 20, 18, 0.55);
+  --zone-low: #2a201b;
+  --zone-high: #1f232c;
 }
 
 /* ---------- Base ---------- */
@@ -1293,9 +1295,39 @@ code {
   margin-top: 8px;
 }
 
+/* The one-line verdict above the chart (js/simulator.js renderSummary) */
+.dash-summary {
+  margin: 6px 0 10px;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.dash-summary .summary-detail {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+
+.chart-key {
+  margin-bottom: 4px;
+}
+
+/* Legend swatch for the striped "points taken away by combined choices" part of a bar (matches the canvas stripes) */
+.key-stripe {
+  display: inline-block;
+  width: 22px;
+  height: 11px;
+  margin: 0 2px 0 4px;
+  vertical-align: -1px;
+  border: 1.5px solid var(--loss);
+  border-radius: 3px;
+  background: repeating-linear-gradient(135deg, var(--loss) 0 2px, transparent 2px 5px);
+}
+
 .chart-box {
   position: relative;
-  height: 300px;
+  height: 320px;
   margin: 8px 0 6px;
 }
 
@@ -1339,6 +1371,70 @@ code {
 
 .interaction-list li.is-active {
   background: var(--loss-tint);
+}
+
+.interaction-list li.is-empty {
+  color: var(--ink-2);
+}
+
+/* "Show N inactive": the switched-off combinations, folded away under the active ones */
+.inactive-interactions {
+  margin-top: 6px;
+}
+
+.inactive-interactions summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-s);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+  list-style: none;
+}
+
+.inactive-interactions summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Small chevron that turns when the fold is open */
+.inactive-interactions summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.2s;
+}
+
+.inactive-interactions[open] summary::before {
+  transform: rotate(45deg);
+}
+
+.inactive-interactions summary:hover {
+  color: var(--ink);
+  background: var(--surface-hover);
+}
+
+.inactive-interactions .interaction-list {
+  margin-top: 4px;
+}
+
+.page-simulator .card:focus {
+  outline: none;  /* cards only take focus from goToCard(); the scan line shows where you landed */
+}
+
+.page-simulator .card:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.strip-chip {
+  cursor: pointer;
 }
 
 .status-tag {

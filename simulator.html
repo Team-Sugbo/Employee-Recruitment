@@ -73,7 +73,10 @@
       <!-- Dashboard -->
       <section class="dashboard" aria-labelledby="dashboard-heading">
         <h2 id="dashboard-heading">Consequence dashboard</h2>
-        <p class="small">Bars grow from 50: right (blue) is better, left (orange-red) is worse.</p>
+        <!-- One-line verdict for the current choices (filled by renderSummary() in js/simulator.js) -->
+        <p class="dash-summary" id="dash-summary"></p>
+        <p class="small chart-key">Bars grow from 50: right (blue) is better, left (orange-red) is worse.
+          <span class="key-stripe" aria-hidden="true"></span> Stripes: points taken away by combined choices. Click a bar for its details.</p>
         <div class="chart-box">
           <canvas id="score-chart" role="img" aria-label="Bar chart of indicator scores"></canvas>
         </div>
@@ -83,6 +86,11 @@
         <h3>Interactions <span class="small" id="interaction-count"></span></h3>
         <p class="small">Extra effects when two choices are combined.</p>
         <ul class="interaction-list" id="interaction-list"></ul>
+        <!-- Combinations that are switched off, folded away so the active ones stand out (filled by renderInteractions()) -->
+        <details class="inactive-interactions" id="inactive-interactions">
+          <summary><span>Show <span id="inactive-count"></span> inactive</span></summary>
+          <ul class="interaction-list" id="interaction-list-off"></ul>
+        </details>
       </section>
     </div>
 

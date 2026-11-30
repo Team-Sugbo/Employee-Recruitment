@@ -187,6 +187,7 @@ function setStatus(text) {
 // update(): recomputes the scores from the current decisions and redraws every panel
 function update() {
   const result = computeScores(decisions);
+  renderSummary(result);
   renderChart(result);
   renderCards(result);
   renderScoreStrip(result);
@@ -201,6 +202,11 @@ function update() {
 
 // ---------- Dashboard: chart ----------
 
+// The result the chart is showing, and the result of the option being previewed (null = no preview).
+// The score column and the tooltip read these.
+let chartResult = null;
+let previewResult = null;
+
 // renderChart(result): draws or updates the bar chart; each bar runs from the baseline (50) to the score
 function renderChart(result) {
   const canvas = document.getElementById('score-chart');
@@ -213,26 +219,72 @@ function renderChart(result) {
     return;
   }
 
-  const labels = [];
-  const bars = [];
-  const colors = [];
-  for (const indicator of MODEL.indicators) {
-    const score = result.scores[indicator.id];
-    labels.push(indicator.id + ' ' + indicator.short + ': ' + score);
-    bars.push([MODEL.baseline, score]);  // a floating bar from 50 to the score
-    colors.push(score >= MODEL.baseline ? cssVar('--gain') : cssVar('--loss'));
-  }
+  chartResult = result;
+  const data = chartData(result);
   canvas.setAttribute('aria-label', 'Bar chart of indicator scores. ' + scoreSummary(result));
 
   if (chart === null) {
     Chart.defaults.font.family = cssVar('--font');
-    chart = new Chart(canvas, chartConfig(labels, bars, colors));
+    chart = new Chart(canvas, chartConfig(data));
     return;
   }
-  chart.data.labels = labels;
-  chart.data.datasets[0].data = bars;
-  chart.data.datasets[0].backgroundColor = colors;
+  chart.data.datasets[0].data = data.bars;
+  chart.data.datasets[0].backgroundColor = data.colors;
+  chart.data.datasets[1].data = data.stripesOutside;
+  chart.data.datasets[2].data = data.stripesInside;
   chart.update();
+}
+
+// chartData(result) → the labels and bar ranges for every dataset of the chart
+// Stripes run from the score the single choices would give on their own to the final score, so they show
+// exactly what the interactions (combined choices) took away. Where the stripes fall inside the solid bar
+// they are drawn in the panel colour; where they fall outside it (points lost from a gain) in orange-red.
+function chartData(result) {
+  const data = { labels: [], bars: [], colors: [], stripesOutside: [], stripesInside: [] };
+  for (const indicator of MODEL.indicators) {
+    const score = result.scores[indicator.id];
+    const single = clamp(MODEL.baseline + mainRuleTotal(result, indicator.id));
+    data.labels.push(indicator.short);
+    data.bars.push([MODEL.baseline, score]);  // a floating bar from 50 to the score
+    data.colors.push(score >= MODEL.baseline ? cssVar('--gain') : cssVar('--loss'));
+
+    // The striped range, and the part of it that overlaps the solid bar
+    const low = Math.min(score, single);
+    const high = Math.max(score, single);
+    const insideLow = Math.max(low, Math.min(score, MODEL.baseline));
+    const insideHigh = Math.min(high, Math.max(score, MODEL.baseline));
+    const hasInside = insideHigh > insideLow;
+    data.stripesInside.push(hasInside ? [insideLow, insideHigh] : null);
+
+    // The rest of the striped range (one piece, because the stripes always start at the bar's end)
+    let outside = null;
+    if (!hasInside && high > low) outside = [low, high];
+    else if (hasInside && low < insideLow) outside = [low, insideLow];
+    else if (hasInside && high > insideHigh) outside = [insideHigh, high];
+    data.stripesOutside.push(outside);
+  }
+  return data;
+}
+
+// mainRuleTotal(result, indicatorId) → the sum of the single-choice rules (R…) for one indicator
+function mainRuleTotal(result, indicatorId) {
+  return ruleTotal(result, indicatorId, false);
+}
+
+// interactionTotal(result, indicatorId) → the sum of the interactions (X…) for one indicator
+function interactionTotal(result, indicatorId) {
+  return ruleTotal(result, indicatorId, true);
+}
+
+// ruleTotal(result, indicatorId, interactions) → the sum of the main rules or of the interactions that fired
+function ruleTotal(result, indicatorId, interactions) {
+  let total = 0;
+  for (const entry of result.trace) {
+    if (entry.indicator === indicatorId && isInteraction(entry.ruleId) === interactions) {
+      total += entry.delta;
+    }
+  }
+  return total;
 }
 
 // redrawChart(): rebuilds the chart in the current theme's colours (Chart.js keeps the colours it was given)
@@ -247,32 +299,47 @@ function redrawChart() {
   chart.update('none');
 }
 
-// chartConfig(labels, bars, colors) → Chart.js settings for a horizontal bar chart on a 0–100 scale
-function chartConfig(labels, bars, colors) {
-  // Both datasets share the same bar shape; grouped: false draws them on top of each other, not side by side
-  const barShape = { borderRadius: 6, borderSkipped: false, barPercentage: 0.66, grouped: false };
+// chartConfig(data) → Chart.js settings for a horizontal bar chart on a 0–100 scale
+function chartConfig(data) {
+  // All datasets share the same bar shape; grouped: false draws them on top of each other, not side by side
+  const barShape = { borderRadius: 4, borderSkipped: false, barPercentage: 0.66, grouped: false };
   return {
     type: 'bar',
     data: {
-      labels: labels,
+      labels: data.labels,
       datasets: [
-        // The scores for the current choices
-        Object.assign({ label: 'Score', data: bars, backgroundColor: colors, order: 2 }, barShape),
-        // The hover preview (see showPreview): a dark outline drawn on top (lower order = drawn later),
-        // with a see-through fill in the page colour that fades the part of the real bar it covers
-        Object.assign({ label: 'Preview', data: [], backgroundColor: cssVar('--preview-fill'),
+        // The scores for the current choices (a higher order is drawn earlier, so this is the bottom layer)
+        Object.assign({ label: 'Score', data: data.bars, backgroundColor: data.colors, order: 4 }, barShape),
+        // Stripes outside the bar: a striped outline for the points combined choices took off a gain
+        Object.assign({ label: 'Lost to combined choices', data: data.stripesOutside,
+          backgroundColor: stripePattern(cssVar('--loss')), borderColor: cssVar('--loss'), borderWidth: 1.5, order: 3 }, barShape),
+        // Stripes inside the bar: panel-coloured stripes over the part of a loss that combined choices added
+        Object.assign({ label: 'Added by combined choices', data: data.stripesInside,
+          backgroundColor: stripePattern(cssVar('--surface')), order: 2 }, barShape),
+        // The hover preview (see showPreview): a hollow outline drawn on top of everything
+        Object.assign({ label: 'Preview', data: [], backgroundColor: 'rgba(0, 0, 0, 0)',
           borderColor: cssVar('--ink'), borderWidth: 2, order: 1 }, barShape)
       ]
     },
+    plugins: [bandZonesPlugin, scoreColumnPlugin],
     options: {
       indexAxis: 'y',              // horizontal bars, one row per indicator
       maintainAspectRatio: false,  // fill the fixed-height .chart-box
       animation: reduceMotion ? false : { duration: 650, easing: 'easeOutQuart' },
+      layout: { padding: { top: 22, right: 64 } },  // room for the band names and the score column
+      // Hovering anywhere on a row shows its tooltip, and clicking it opens that indicator's card
+      interaction: { mode: 'y', intersect: false },
+      onHover: function (event, elements) {
+        event.native.target.style.cursor = elements.length > 0 ? 'pointer' : 'default';
+      },
+      onClick: function (event, elements) {
+        if (elements.length > 0) goToCard(MODEL.indicators[elements[0].index].id);
+      },
       plugins: {
-        legend: { display: false },  // the heading and the note above the chart explain the bars
+        legend: { display: false },  // the note above the chart explains the colours and stripes
         tooltip: {
-          filter: function (item) { return item.datasetIndex === 0; },  // no tooltip for the preview outline
-          callbacks: { label: tooltipLabel },
+          filter: function (item) { return item.datasetIndex === 0; },  // one tooltip per row, from the score bar
+          callbacks: { title: tooltipTitle, label: tooltipLabel },
           backgroundColor: cssVar('--ink'),
           titleColor: cssVar('--on-ink'),
           bodyColor: cssVar('--on-ink'),
@@ -286,7 +353,8 @@ function chartConfig(labels, bars, colors) {
           min: MODEL.min,
           max: MODEL.max,
           border: { display: false },
-          ticks: { stepSize: 25, color: cssVar('--ink-2') },
+          afterBuildTicks: bandTicks,
+          ticks: { color: cssVar('--ink-2') },
           grid: { color: gridColor, lineWidth: gridWidth },
           title: { display: true, text: 'Score out of 100; the dark line is the baseline (50)', color: cssVar('--ink-2') }
         },
@@ -300,6 +368,90 @@ function chartConfig(labels, bars, colors) {
   };
 }
 
+// bandTicks(axis): puts the x-axis ticks on the band edges (35, 65), the baseline and both ends
+function bandTicks(axis) {
+  const values = [MODEL.min, MODEL.baseline, MODEL.max];
+  for (const band of MODEL.bands) {
+    if (band.min !== MODEL.min) values.push(band.min);
+  }
+  axis.ticks = values.sort(function (a, b) { return a - b; }).map(function (value) { return { value: value }; });
+}
+
+// bandZonesPlugin: shades the Concern and Strong zones behind the bars and names each band above the chart
+const bandZonesPlugin = {
+  id: 'bandZones',
+  beforeDraw: function (chart) {
+    const ctx = chart.ctx;
+    const area = chart.chartArea;
+    const x = chart.scales.x;
+    const tints = { low: cssVar('--zone-low'), high: cssVar('--zone-high') };
+    ctx.save();
+    ctx.font = '600 12px ' + cssVar('--font');
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    for (const band of MODEL.bands) {
+      // Integer scores, so each zone runs to the next band's first value (Concern 0–35, Mixed 35–65, Strong 65–100)
+      const left = x.getPixelForValue(band.min);
+      const right = x.getPixelForValue(band.max === MODEL.max ? MODEL.max : band.max + 1);
+      if (tints[band.key]) {
+        ctx.fillStyle = tints[band.key];
+        ctx.fillRect(left, area.top, right - left, area.bottom - area.top);
+      }
+      ctx.fillStyle = cssVar('--ink-2');
+      ctx.fillText(band.label, (left + right) / 2, area.top - 6);
+    }
+    ctx.restore();
+  }
+};
+
+// scoreColumnPlugin: writes each score in a column to the right of the chart, e.g. '8', or '8 → 23' while previewing
+const scoreColumnPlugin = {
+  id: 'scoreColumn',
+  afterDatasetsDraw: function (chart) {
+    if (chartResult === null) return;
+    const ctx = chart.ctx;
+    const bars = chart.getDatasetMeta(0).data;
+    const right = chart.width - 2;
+    ctx.save();
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 12px ' + cssVar('--font');
+    ctx.fillStyle = cssVar('--ink-2');
+    ctx.fillText('Score', right, chart.chartArea.top - 13);
+    ctx.font = '700 14px ' + cssVar('--font');
+    ctx.fillStyle = cssVar('--ink');
+    MODEL.indicators.forEach(function (indicator, index) {
+      let text = String(chartResult.scores[indicator.id]);
+      if (previewResult !== null && previewResult.scores[indicator.id] !== chartResult.scores[indicator.id]) {
+        text += ' → ' + previewResult.scores[indicator.id];
+      }
+      ctx.fillText(text, right, bars[index].y);
+    });
+    ctx.restore();
+  }
+};
+
+// stripePattern(color) → a fill of thin diagonal stripes in that colour (see-through between the stripes)
+function stripePattern(color) {
+  const ratio = window.devicePixelRatio || 1;
+  const size = Math.round(7 * ratio);
+  const tile = document.createElement('canvas');
+  tile.width = size;
+  tile.height = size;
+  const tileCtx = tile.getContext('2d');
+  tileCtx.strokeStyle = color;
+  tileCtx.lineWidth = 2.2 * ratio;
+  tileCtx.beginPath();
+  for (const offset of [-size, 0, size]) {  // three lines so the stripes join up across tiles
+    tileCtx.moveTo(offset, size);
+    tileCtx.lineTo(offset + size, 0);
+  }
+  tileCtx.stroke();
+  const pattern = tileCtx.createPattern(tile, 'repeat');
+  pattern.setTransform(new DOMMatrix().scale(1 / ratio));  // Chart.js already scales the canvas by the pixel ratio
+  return pattern;
+}
+
 // gridColor(context) → dark line at the baseline (50), light hairlines elsewhere
 function gridColor(context) {
   return context.tick && context.tick.value === MODEL.baseline ? cssVar('--ink') : cssVar('--rule');
@@ -310,10 +462,22 @@ function gridWidth(context) {
   return context.tick && context.tick.value === MODEL.baseline ? 2 : 1;
 }
 
-// tooltipLabel(context) → text shown when hovering a bar, e.g. '71 out of 100 (+21 from the baseline of 50)'
+// tooltipTitle(items) → the indicator's full name, e.g. 'I3 Environmental footprint'
+function tooltipTitle(items) {
+  const indicator = MODEL.indicators[items[0].dataIndex];
+  return indicator.id + ' ' + indicator.name;
+}
+
+// tooltipLabel(context) → the lines shown when hovering a row, e.g. '71 out of 100 (+21 from the baseline of 50)'
 function tooltipLabel(context) {
   const score = context.raw[1];  // raw is [50, score]
-  return score + ' out of 100 (' + formatDelta(score - MODEL.baseline) + ' from the baseline of ' + MODEL.baseline + ')';
+  const lines = [score + ' out of 100 (' + formatDelta(score - MODEL.baseline) + ' from the baseline of ' + MODEL.baseline + ')'];
+  const combined = interactionTotal(chartResult, MODEL.indicators[context.dataIndex].id);
+  if (combined !== 0) {
+    lines.push('Combined choices: ' + formatDelta(combined));
+  }
+  lines.push('Click for details');
+  return lines;
 }
 
 // showPreview(variableId, optionId): outlines on the chart the scores this option would give, without choosing it
@@ -328,24 +492,32 @@ function showPreview(variableId, optionId) {
 
   const trial = Object.assign({}, decisions);  // a copy: the real choices stay as they are
   trial[variableId] = optionId;
-  const result = computeScores(trial);
-  chart.data.datasets[1].data = MODEL.indicators.map(function (indicator) {
-    return [MODEL.baseline, result.scores[indicator.id]];
+  previewResult = computeScores(trial);
+  chart.data.datasets[3].data = MODEL.indicators.map(function (indicator) {
+    return [MODEL.baseline, previewResult.scores[indicator.id]];
   });
   chart.update();
   document.getElementById('preview-note').textContent =
-    'Outline: the scores if you choose “' + findOption(variableId, optionId).label + '”.';
+    'Outline and arrows: the scores if you choose “' + findOption(variableId, optionId).label + '”.';
 }
 
 // clearPreview(): removes the hover outline from the chart
 function clearPreview() {
   if (chart === null || previewKey === '') return;
   previewKey = '';
-  chart.data.datasets[1].data = [];
+  previewResult = null;
+  chart.data.datasets[3].data = [];
   chart.update();
   document.getElementById('preview-note').textContent = PREVIEW_HINT;
 }
 
+// goToCard(indicatorId): scrolls to that indicator's card, focuses it and plays its scan line
+function goToCard(indicatorId) {
+  const card = document.getElementById('card-' + indicatorId);
+  card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+  card.focus({ preventScroll: true });
+  sweep(card);
+}
 // cssVar(name) → the value of a CSS custom property from style.css, so colours live in one place
 function cssVar(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -360,6 +532,7 @@ function buildIndicatorCards() {
     const card = document.createElement('article');
     card.className = 'card';
     card.id = 'card-' + indicator.id;
+    card.tabIndex = -1;  // so goToCard() can move focus here when a chart bar is clicked
     card.innerHTML = `
       <span class="card-sweep" aria-hidden="true"></span>
       <h3 class="card-title"><span class="var-id">${indicator.id}</span>${indicator.name}</h3>
@@ -441,6 +614,11 @@ function buildScoreStrip() {
     strip.insertAdjacentHTML('beforeend', `<span class="strip-chip" id="strip-${indicator.id}" title="${indicator.name}">
         <span class="strip-id">${indicator.id}</span><span class="strip-num">${MODEL.baseline}</span></span>`);
   }
+  // Tapping a chip jumps to that indicator's card
+  strip.addEventListener('click', function (event) {
+    const chip = event.target.closest('.strip-chip');
+    if (chip) goToCard(chip.id.slice('strip-'.length));
+  });
 }
 
 // renderScoreStrip(result): updates each number and its colour in the bottom bar
@@ -476,22 +654,63 @@ function renderProgress() {
 
 // renderInteractions(result): lists X1–X6 and marks the ones that are switched on by the current choices
 function renderInteractions(result) {
-  let html = '';
+  let activeHtml = '';
+  let offHtml = '';
   for (const interaction of MODEL.interactions) {
     const active = result.activeInteractions.includes(interaction.id);
     const isNew = active && !previousInteractions.includes(interaction.id);  // "is-new" plays a short red pulse
     const effects = interaction.then.map(function (effect) {
       return findIndicator(effect.indicator).short + ' ' + formatDelta(effect.delta);
     });
-    html += `<li class="${active ? 'is-active' : ''} ${isNew ? 'is-new' : ''}">
+    const item = `<li class="${active ? 'is-active' : ''} ${isNew ? 'is-new' : ''}">
         <span class="status-tag">${active ? 'Active' : 'Off'}</span>
         <span><a href="model.html#rule-${interaction.id}">${interaction.id}</a> ${interaction.name} (${effects.join(', ')})</span>
       </li>`;
+    if (active) activeHtml += item;
+    else offHtml += item;
   }
-  document.getElementById('interaction-list').innerHTML = html;
+  // Active combinations are listed openly; the switched-off ones wait in the "Show … inactive" fold
+  const offCount = MODEL.interactions.length - result.activeInteractions.length;
+  document.getElementById('interaction-list').innerHTML =
+    activeHtml || '<li class="is-empty">No combination of your choices is active.</li>';
+  document.getElementById('interaction-list-off').innerHTML = offHtml;
+  document.getElementById('inactive-count').textContent = offCount;
+  document.getElementById('inactive-interactions').hidden = offCount === 0;
   document.getElementById('interaction-count').textContent =
     result.activeInteractions.length + ' of ' + MODEL.interactions.length + ' active';
   previousInteractions = result.activeInteractions;
+}
+
+// renderSummary(result): the one-line verdict above the chart, e.g. '6 of 7 indicators are worse than the baseline…'
+function renderSummary(result) {
+  const box = document.getElementById('dash-summary');
+  if (result.trace.length === 0) {
+    box.textContent = 'Every indicator is at the baseline of ' + MODEL.baseline + '. Make a choice or try a preset to see what moves.';
+    return;
+  }
+  const total = MODEL.indicators.length;
+  let worse = 0;
+  let better = 0;
+  let concern = 0;
+  let biggestGain = null;
+  let biggestLoss = null;
+  for (const indicator of MODEL.indicators) {
+    const score = result.scores[indicator.id];
+    const change = score - MODEL.baseline;
+    if (change < 0) worse++;
+    if (change > 0) better++;
+    if (bandFor(score).key === 'low') concern++;
+    if (change > 0 && (biggestGain === null || change > biggestGain.change)) biggestGain = { indicator: indicator, change: change };
+    if (change < 0 && (biggestLoss === null || change < biggestLoss.change)) biggestLoss = { indicator: indicator, change: change };
+  }
+  const concernText = concern === 0 ? 'none in Concern' : `<strong>${concern}</strong> in Concern`;
+  let html = `<span class="summary-main"><strong>${worse} of ${total}</strong> indicators ${worse === 1 ? 'is' : 'are'}
+      worse than the baseline, <strong>${better}</strong> better; ${concernText}.</span>`;
+  const extremes = [];
+  if (biggestGain) extremes.push(`Biggest gain: ${biggestGain.indicator.short} <span class="delta is-gain">${formatDelta(biggestGain.change)}</span>`);
+  if (biggestLoss) extremes.push(`Biggest loss: ${biggestLoss.indicator.short} <span class="delta is-loss">${formatDelta(biggestLoss.change)}</span>`);
+  if (extremes.length > 0) html += ` <span class="summary-detail">${extremes.join(' · ')}</span>`;
+  box.innerHTML = html;
 }
 
 // ---------- Ethical explanations (assembled from the rules that fired) ----------
