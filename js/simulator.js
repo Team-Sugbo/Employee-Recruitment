@@ -40,16 +40,14 @@ function buildDecisionInputs() {
   for (const variable of MODEL.variables) {
     const fieldset = document.createElement('fieldset');
     fieldset.className = 'decision';
-    fieldset.setAttribute('aria-describedby', 'question-' + variable.id);
 
-    let html = `<legend><span class="var-id">${variable.id}</span>${variable.name}</legend>
-      <p class="decision-question" id="question-${variable.id}">${variable.question}</p>`;
+    // Questions and longer descriptions are on model.html; here each option shows its label only
+    let html = `<legend><span class="var-id">${variable.id}</span>${variable.name}</legend>`;
     for (const option of variable.options) {
-      // The whole row is the label, so clicking the description also selects the option
+      // The whole row is the label, so clicking anywhere on it selects the option
       html += `<label class="option">
           <input type="radio" name="${variable.id}" value="${option.id}">
-          <span><span class="option-label">${option.label}</span>
-          <span class="option-desc">${option.description}</span></span>
+          <span class="option-label">${option.label}</span>
         </label>`;
     }
     fieldset.innerHTML = html;
@@ -280,8 +278,7 @@ function buildIndicatorCards() {
       <h3 class="card-title"><span class="var-id">${indicator.id}</span>${indicator.name}</h3>
       <p class="card-score"><span class="card-number"></span><span class="card-outof">/100</span></p>
       <p class="card-band"></p>
-      <p class="card-interpret"></p>
-      <p class="card-higher">${indicator.higherMeans}</p>`;
+      <p class="card-interpret"></p>`;
     container.appendChild(card);
   }
 }
@@ -298,7 +295,7 @@ function renderCards(result) {
     // Tell the reader when the total went past 0 or 100 and was clamped (engine STEP 4)
     const raw = result.rawScores[indicator.id];
     if (raw !== score) {
-      bandText += `. The rules add up to ${raw}, which is clamped to ${score}.`;
+      bandText += ` (rules add up to ${raw}, clamped to ${score})`;
     }
 
     card.className = 'card ' + changeClass(change);
@@ -369,19 +366,13 @@ function stakeholderItem(indicator, result, sign) {
     .sort(function (a, b) { return Math.abs(b.delta) - Math.abs(a.delta); });
 
   const score = result.scores[indicator.id];
-  const main = entries[0];
-  const others = entries.slice(1).map(function (entry) {
-    return choiceLabel(entry.ruleId) + ' (' + formatDelta(entry.delta) + ')';
-  });
+  const main = entries[0];  // the full list of reasons is in the rule trace below
 
-  let html = `<li class="${changeClass(sign)}">
-      <p><strong>${indicator.stakeholder}</strong> ${sign > 0 ? 'are better off' : 'are worse off'}:
-        ${indicator.name} is ${score} (<span class="delta">${changeText(score - MODEL.baseline)}</span>).</p>
-      <p>Main reason: <em>${choiceLabel(main.ruleId)}</em> (${formatDelta(main.delta)}). ${main.because}</p>`;
-  if (others.length > 0) {
-    html += `<p class="small">Also: ${joinWords(others)}.</p>`;
-  }
-  return html + '</li>';
+  return `<li class="${changeClass(sign)}">
+      <p><strong>${indicator.stakeholder}</strong>: ${indicator.short} ${score}
+        (<span class="delta">${formatDelta(score - MODEL.baseline)}</span>)</p>
+      <p class="small">Mainly <em>${choiceLabel(main.ruleId)}</em> (${formatDelta(main.delta)}): ${firstSentence(main.because)}</p>
+    </li>`;
 }
 
 // tradeoffsHtml(result) → which values each choice favours and which it costs, plus an overall summary
@@ -398,17 +389,16 @@ function tradeoffsHtml(result) {
     const favoured = valuesOf(entries.filter(function (entry) { return entry.delta > 0; }));
     const costs = valuesOf(entries.filter(function (entry) { return entry.delta < 0; }));
     if (favoured.length > 0 && costs.length > 0) {
-      items += `<li><p><strong>${capitalize(joinWords(favoured))} vs ${joinWords(costs)}.</strong>
-          Choosing <em>${findOption(variable.id, optionId).label}</em> for ${variable.id} ${variable.name} raises
-          ${joinWords(favoured)} but lowers ${joinWords(costs)}.</p></li>`;
+      items += `<li><p><strong>${variable.name}: ${findOption(variable.id, optionId).label}</strong>
+          trades ${joinWords(costs)} for ${joinWords(favoured)}.</p></li>`;
     }
   }
 
   // Interactions only ever add costs, so list what they cost
   if (result.activeInteractions.length > 0) {
     const interactionEntries = result.trace.filter(function (entry) { return isInteraction(entry.ruleId); });
-    items += `<li><p><strong>Combined choices.</strong> Active interactions
-        (${result.activeInteractions.join(', ')}) add extra costs to ${joinWords(valuesOf(interactionEntries))}.</p></li>`;
+    items += `<li><p><strong>Combined choices (${result.activeInteractions.join(', ')})</strong>
+        cost extra ${joinWords(valuesOf(interactionEntries))}.</p></li>`;
   }
 
   // Overall: the most and least protected value across the whole setup
@@ -417,9 +407,8 @@ function tradeoffsHtml(result) {
   const worst = ranked[ranked.length - 1];
   let summary = '';
   if (result.scores[best.id] !== result.scores[worst.id]) {
-    summary = `<p>Across the whole setup, <strong>${best.value}</strong> is protected most
-        (${best.name} ${result.scores[best.id]}) and <strong>${worst.value}</strong> least
-        (${worst.name} ${result.scores[worst.id]}).</p>`;
+    summary = `<p>Most protected: <strong>${best.value}</strong> (${result.scores[best.id]}).
+        Least: <strong>${worst.value}</strong> (${result.scores[worst.id]}).</p>`;
   }
 
   if (!items) {
@@ -467,6 +456,9 @@ function renderTrace(result) {
     oldGroup.remove();
   }
   table.insertAdjacentHTML('beforeend', html);
+  // Show how many rules fired on the closed "Show the rules" toggle
+  document.getElementById('trace-count').textContent =
+    '(' + result.trace.length + (result.trace.length === 1 ? ' rule)' : ' rules)');
 }
 
 // ---------- Small helpers ----------
@@ -509,9 +501,9 @@ function changeClass(number) {
   return 'is-even';
 }
 
-// capitalize('efficiency') → 'Efficiency'
-function capitalize(text) {
-  return text.charAt(0).toUpperCase() + text.slice(1);
+// firstSentence(text) → the text up to the first sentence end (a full stop, then a space and a capital letter)
+function firstSentence(text) {
+  return text.split(/(?<=[.!?])\s+(?=[A-Z“])/)[0];
 }
 
 // Scripts are loaded at the end of <body>, so the page is ready: start the simulator

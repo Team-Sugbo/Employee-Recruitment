@@ -8,6 +8,7 @@ function renderModelPage() {
   fill('indicators-table', indicatorsTableHtml());
   fill('worked-example', workedExampleHtml());
   fill('weight-scale', weightScaleHtml());
+  fill('rules-overview', overviewTableHtml());
   fill('rules-tables', rulesTablesHtml());
   fill('interactions-table', interactionsTableHtml());
   fill('assumptions-list', listItemsHtml(MODEL.assumptions));
@@ -15,6 +16,7 @@ function renderModelPage() {
   fill('references-list', referencesHtml());
   makeTablesKeyboardScrollable();
   scrollToHashTarget();
+  window.addEventListener('hashchange', scrollToHashTarget);  // in-page links, e.g. from the worked example
 }
 
 // makeTablesKeyboardScrollable(): wide tables scroll sideways on phones, so let keyboard users focus them
@@ -35,11 +37,13 @@ function fill(id, html) {
   }
 }
 
-// scrollToHashTarget(): links like model.html#rule-R1.1 point at rows created above, so scroll to them now
+// scrollToHashTarget(): links like model.html#rule-R1.1 point at rows created above, so open their table and scroll there
 function scrollToHashTarget() {
   if (!window.location.hash) return;
   const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
   if (target) {
+    const closedTable = target.closest('details');
+    if (closedTable) closedTable.open = true;
     target.scrollIntoView();
   }
 }
@@ -173,7 +177,58 @@ function weightScaleHtml() {
     </table></div>`;
 }
 
-// rulesTablesHtml() → one table of main-effect rules per variable (V1–V7)
+// overviewTableHtml() → every rule at a glance: one row per decision, one column per indicator.
+// A cell lists each option's change in the order the options are named, e.g. "−15 / +8 / +10".
+function overviewTableHtml() {
+  const head = MODEL.indicators.map(function (indicator) {
+    return `<th scope="col">${indicator.short}</th>`;
+  }).join('');
+
+  let rows = '';
+  for (const variable of MODEL.variables) {
+    const optionNames = variable.options.map(function (option) { return option.short; }).join(' / ');
+    let cells = '';
+    for (const indicator of MODEL.indicators) {
+      const deltas = variable.options.map(function (option) {
+        return deltaFor(variable.id, option.id, indicator.id);
+      });
+      const changesSomething = deltas.some(function (delta) { return delta !== 0; });
+      cells += `<td class="num">${changesSomething ? deltas.map(formatDelta).join(' / ') : ''}</td>`;
+    }
+    rows += `<tr><th scope="row">${variable.id} ${variable.name}<br><span class="small">${optionNames}</span></th>${cells}</tr>`;
+  }
+
+  let interactionRows = '';
+  for (const interaction of MODEL.interactions) {
+    let cells = '';
+    for (const indicator of MODEL.indicators) {
+      const effect = interaction.then.find(function (e) { return e.indicator === indicator.id; });
+      cells += `<td class="num">${effect ? formatDelta(effect.delta) : ''}</td>`;
+    }
+    interactionRows += `<tr><th scope="row"><a href="#rule-${interaction.id}">${interaction.id}</a> ${interaction.name}</th>${cells}</tr>`;
+  }
+
+  return `<div class="table-wrap"><table class="overview-table">
+      <caption>Every rule at a glance: the change each option makes to each indicator</caption>
+      <thead><tr><th scope="col">Decision and options</th>${head}</tr></thead>
+      <tbody>${rows}</tbody>
+      <tbody><tr class="group-row"><th colspan="${MODEL.indicators.length + 1}" scope="rowgroup">Interactions: an extra change when both choices are made</th></tr>
+        ${interactionRows}</tbody>
+    </table></div>`;
+}
+
+// deltaFor(variableId, optionId, indicatorId) → the change that option makes to that indicator (0 if no rule)
+function deltaFor(variableId, optionId, indicatorId) {
+  let total = 0;
+  for (const rule of MODEL.rules) {
+    if (rule.if.variable === variableId && rule.if.option === optionId && rule.then.indicator === indicatorId) {
+      total += rule.then.delta;
+    }
+  }
+  return total;
+}
+
+// rulesTablesHtml() → one collapsible table of main-effect rules per variable (V1–V7)
 function rulesTablesHtml() {
   let html = '';
   for (const variable of MODEL.variables) {
@@ -183,12 +238,14 @@ function rulesTablesHtml() {
       return ruleRowHtml(rule, `IF ${conditionText(rule)}<br>THEN ${indicator.id} ${indicator.name} changes by
         <strong class="${rule.then.delta > 0 ? 'delta is-gain' : 'delta is-loss'}">${formatDelta(rule.then.delta)}</strong>`);
     }).join('');
-    html += `<h3 id="rules-${variable.id}">${variable.id} ${variable.name}</h3>
+    html += `<details class="disclosure" id="rules-${variable.id}">
+      <summary>${variable.id} ${variable.name} (${rules.length} rules)</summary>
       <div class="table-wrap"><table class="rules-table">
         <caption>Main-effect rules for ${variable.id} ${variable.name}</caption>
         ${ruleTableHead()}
         <tbody>${rows}</tbody>
-      </table></div>`;
+      </table></div>
+    </details>`;
   }
   return html;
 }

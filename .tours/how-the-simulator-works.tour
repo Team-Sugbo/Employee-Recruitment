@@ -101,43 +101,43 @@
     },
     {
       "file": "js/simulator.js",
-      "line": 61,
+      "line": 59,
       "title": "17. A radio button changes",
       "description": "One listener handles all 21 radio buttons. Each radio's `name` is the variable (`V1`) and its `value` is the option (`historical`), so one line updates the choice. Then `update()` runs.\n\nThe radios themselves were built from `MODEL.variables` in `buildDecisionInputs()` above."
     },
     {
       "file": "js/simulator.js",
-      "line": 95,
+      "line": 93,
       "title": "18. Presets and reset use the same path",
       "description": "`applyPreset` replaces `decisions` with a copy of the preset, ticks the matching radios, and calls `update()`. `resetDecisions` (just below) sets `decisions = {}`. Same flow as a click: **change → recompute → render**."
     },
     {
       "file": "js/simulator.js",
-      "line": 170,
+      "line": 168,
       "title": "19. update(): recompute, then render everything",
       "description": "`update()` calls the engine once and passes the same `result` to every render function: chart, cards, interactions, explanations, trace. It then saves the choices in the URL (`writeHash`) and marks a preset button as pressed if the choices match it."
     },
     {
       "file": "js/simulator.js",
-      "line": 200,
+      "line": 198,
       "title": "20. The chart: bars that start at 50",
       "description": "Each bar is a *floating* bar from `[50, score]`, so it grows right (blue, better) or left (red, worse) from the baseline line. Colours come from CSS variables in `css/style.css`, so they are defined in one place."
     },
     {
       "file": "js/simulator.js",
-      "line": 365,
+      "line": 362,
       "title": "21. Who gains / Who loses, built from the trace",
-      "description": "For each indicator that moved, this finds the trace entries pushing in the same direction, sorts them biggest first, and writes: *stakeholder* + *score* + *main reason* (that rule's `because` text) + *also*.\n\nIt is template text assembled from rules, **not** generated text. `tradeoffsHtml` (below) does the same for **Values traded off** using each indicator's `value` word."
+      "description": "For each indicator that moved, this finds the trace entries pushing in the same direction and takes the biggest one. It writes: *stakeholder* + *score* + *main reason* (that rule's choice and the first sentence of its `because` text).\n\nIt is template text assembled from rules, **not** generated text. `tradeoffsHtml` (below) does the same for **Values traded off** using each indicator's `value` word."
     },
     {
       "file": "js/simulator.js",
-      "line": 434,
+      "line": 423,
       "title": "22. Why these numbers? (the rule trace table)",
-      "description": "Groups the trace by indicator and prints every rule that fired, then a **Total** row showing the arithmetic, e.g. `50 −15 −8 −5 −6 −8 = 8`. Rule ids link to their row on the How the Model Works page."
+      "description": "Groups the trace by indicator and prints every rule that fired, then a **Total** row showing the arithmetic, e.g. `50 −15 −8 −5 −6 −8 = 8`. The table sits inside the closed **Show the rules behind the numbers** toggle on simulator.html, so the page stays short. Rule ids link to their row on the How the Model Works page."
     },
     {
       "file": "js/simulator.js",
-      "line": 136,
+      "line": 134,
       "title": "23. Shareable links: the URL hash",
       "description": "`writeHash` turns `decisions` into `#V1=historical&V3=noReview`. `readHash` (just above) does the reverse when a link is opened, and **ignores any value that is not a real option**, so a broken or edited link cannot inject anything into the page."
     },
@@ -149,13 +149,13 @@
     },
     {
       "file": "js/model-page.js",
-      "line": 180,
-      "title": "25. One rules table per variable",
-      "description": "Filters `MODEL.rules` by variable and builds one row per rule with `ruleRowHtml` (IF/THEN, because + citations, weight rationale, course concepts, assumption). Each row gets `id=\"rule-R1.1\"`, which is what the simulator's trace links point to."
+      "line": 235,
+      "title": "25. One collapsible rules table per variable",
+      "description": "Filters `MODEL.rules` by variable and builds one row per rule with `ruleRowHtml` (IF/THEN, because + citations, weight rationale, course concepts, assumption). Each table is a closed `<details>` toggle; `overviewTableHtml()` just above puts every rule's number in one compact table.\n\nEach row gets `id=\"rule-R1.1\"`, which is what the simulator's trace links point to. `scrollToHashTarget()` opens the right toggle when such a link is followed."
     },
     {
       "file": "js/model-page.js",
-      "line": 115,
+      "line": 119,
       "title": "26. The worked example calls the real engine",
       "description": "The worked example is not typed by hand: it runs `computeScores()` on the first preset and prints each step with a running total. If anyone changes a weight in `model.js`, the example updates itself.\n\n**Try it:** change R1.1's delta in `model.js` from `-15` to `-12`, reload `model.html` and `simulator.html`, and watch the example, the rules table and the dashboard all change together."
     }

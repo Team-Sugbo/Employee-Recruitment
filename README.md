@@ -1,14 +1,15 @@
-# AI Hiring Ethics Simulator
+# Employee Recruitment
 
-**IS 201 Technology and Society, final group project.**
-Scenario: **Employee Recruitment: AI screening and shortlisting of job applicants.**
+**AI screening and shortlisting of job applicants** *(working title)*
+
+IS 201 Technology and Society, final group project.
 
 This website is an ethics simulator. You choose how an organization deploys an AI screening tool (seven decisions), and the site shows the ethical consequences on seven indicators. It also shows who gains, who loses, which values are traded off, and exactly which rules produced each number.
 
 It is **not** an AI screener, and it uses **no AI at runtime**. The model is fully rule-based and transparent: every score change comes from one written rule in `js/model.js`.
 
 - Live site: `https://<user>.github.io/<repo>/` *(fill in after publishing)*
-- Group: [GROUP NAME]: [MEMBER 1], [MEMBER 2], [MEMBER 3], [MEMBER 4], [MEMBER 5]
+- Group: [GROUP NAME]: Acedillo, Jesfrancis L.; Dagmang, Czarina Catherine A.; Coritico, Floriven P.; Ortelano, Robert Einstein Newton V.
 
 ## File map
 
@@ -77,7 +78,8 @@ All paths in the site are relative, so it works under the `/<repo>/` sub-path.
 
 ## Before submitting: placeholders to fill in
 
-- `[GROUP NAME]`, `[MEMBER 1]`–`[MEMBER 5]` in `index.html` and `references.html`
+- `[GROUP NAME]` in `index.html` and this README
+- The final title, if the group changes the working title "Employee Recruitment": the header link and `<title>` on all four pages, the home page heading and subtitle, and this README
 - `[YOUTUBE_VIDEO_ID]` in `index.html` (the part after `watch?v=` in the YouTube link)
 - `[TO BE COMPLETED BY GROUP]` in the AI-use declaration and `[ROLE]` / `[SPECIFIC CONTRIBUTIONS]` in `references.html`
 - Every `[VERIFY]` note on `references.html` (open each source and confirm the flagged detail)

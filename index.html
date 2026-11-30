@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI Hiring Ethics Simulator</title>
+  <title>Employee Recruitment: AI Screening and Shortlisting of Job Applicants</title>
   <meta name="description" content="An IS 201 Technology and Society ethics simulator: how the way an organization deploys AI screening of job applicants affects equity, accountability, privacy, sustainability and more.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23172033'/%3E%3Crect x='15' y='5' width='2' height='22' fill='%23fff'/%3E%3Crect x='17' y='9' width='9' height='5' rx='1' fill='%234d92e6'/%3E%3Crect x='7' y='18' width='8' height='5' rx='1' fill='%23e06a6b'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +18,7 @@
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="site-title" href="index.html">AI Hiring Ethics Simulator</a>
+      <a class="site-title" href="index.html">Employee Recruitment</a>
       <nav aria-label="Main">
         <ul class="nav-list">
           <li><a href="index.html" aria-current="page">Home</a></li>
@@ -34,8 +34,10 @@
     <!-- Hero and group details -->
     <section class="container hero two-col">
       <div>
-        <h1>Who gets filtered out when software reads the CVs?</h1>
-        <p class="lede">A Technology and Society ethics simulator for one scenario: an employer using AI to screen and shortlist job applicants. Choose how the organization sets up its screening tool and see who gains, who loses, and which values are traded off.</p>
+        <!-- Working title; the group will choose the final one -->
+        <h1>Employee Recruitment</h1>
+        <p class="subtitle">AI screening and shortlisting of job applicants</p>
+        <p class="lede">An employer uses AI to screen job applicants. Choose how it sets up the tool, then see who gains, who loses, and which values are traded off.</p>
         <div class="button-row">
           <a class="button button-primary" href="simulator.html">Open the simulator</a>
           <a class="button" href="model.html">See how the model works</a>
@@ -44,11 +46,10 @@
       <aside class="group-credit" aria-labelledby="group-heading">
         <h2 id="group-heading"><span class="todo">[GROUP NAME]</span></h2>
         <ul class="members" aria-label="Group members">
-          <li><span class="todo">[MEMBER 1]</span></li>
-          <li><span class="todo">[MEMBER 2]</span></li>
-          <li><span class="todo">[MEMBER 3]</span></li>
-          <li><span class="todo">[MEMBER 4]</span></li>
-          <li><span class="todo">[MEMBER 5]</span></li>
+          <li>Acedillo, Jesfrancis L.</li>
+          <li>Dagmang, Czarina Catherine A.</li>
+          <li>Coritico, Floriven P.</li>
+          <li>Ortelano, Robert Einstein Newton V.</li>
         </ul>
         <p class="small">IS 201 Technology and Society, final group project.</p>
       </aside>
@@ -62,7 +63,7 @@
       <div class="video-frame">
         <iframe
           src="https://www.youtube-nocookie.com/embed/[YOUTUBE_VIDEO_ID]"
-          title="Video walkthrough of the AI Hiring Ethics Simulator"
+          title="Video walkthrough of the Employee Recruitment simulator"
           allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           referrerpolicy="strict-origin-when-cross-origin"
           loading="lazy"
@@ -74,11 +75,9 @@
     <section class="container section" aria-labelledby="scenario-heading">
       <h2 id="scenario-heading">The scenario</h2>
       <h3>Context</h3>
-      <p>Many employers now use automated tools to screen job applicants: software that reads CVs, ranks candidates, scores recorded video interviews, or rejects applications before any recruiter sees them. Vendors promise speed and consistency. But every tool works from data and rules that people choose, and those choices decide who gets an interview.</p>
-      <p>The best-known warning came in 2018, when Reuters reported that Amazon had scrapped an experimental recruiting tool after it learned to penalize CVs that contained the word “women’s”. It had been trained on ten years of applications that came mostly from men (Dastin, 2018).</p>
+      <p>Many employers let software read CVs, rank candidates or score video interviews before a recruiter looks. The tools promise speed, but the data and rules people choose decide who gets an interview. In 2018, Amazon scrapped a recruiting tool that had learned to penalize CVs containing the word “women’s” (Dastin, 2018).</p>
       <h3>Why it matters to society</h3>
-      <p>Hiring decides who gets access to income, careers and social mobility. A screening tool applies the same logic to thousands of applicants at once, so one biased rule causes harm at scale, out of sight of the people it rejects. Regulators have started to respond: New York City requires independent bias audits of automated hiring tools (Local Law 144 of 2021), the EU AI Act classifies AI used for recruitment as high-risk (Regulation (EU) 2024/1689, Annex III), and the Philippine Data Privacy Act gives people a right to information about automated decisions that affect them (Republic Act No. 10173, Sec. 16).</p>
-      <p>This simulator does not screen anyone. It is a transparent, rule-based model: you make seven design decisions, and every change in the seven consequence indicators traces back to a written rule and its evidence.</p>
+      <p>Hiring controls access to income and careers. A screening tool applies one logic to thousands of applicants, so a single biased rule does harm at scale, out of sight. New York City now requires bias audits of hiring tools (Local Law 144), the EU AI Act treats recruitment AI as high-risk (Annex III), and the Philippine Data Privacy Act gives people a right to information about automated decisions (RA 10173, Sec. 16).</p>
     </section>
 
     <!-- Stakeholders -->
@@ -87,27 +86,27 @@
       <dl class="stakeholders">
         <div>
           <dt>Applicants</dt>
-          <dd>Their chance at a job, the personal data they hand over, and whether they can understand or challenge a rejection.</dd>
+          <dd>Their job chances, their personal data, and whether they can challenge a rejection.</dd>
         </div>
         <div>
           <dt>Marginalized groups</dt>
-          <dd>Women, older workers, persons with disabilities, ethnic minorities and applicants from low-income areas, who are most exposed when a tool learns past bias or relies on proxies such as address or career gaps.</dd>
+          <dd>Women, older workers, persons with disabilities, ethnic minorities and low-income applicants: hit hardest when a tool copies past bias.</dd>
         </div>
         <div>
           <dt>HR teams</dt>
-          <dd>Their workload and speed, and their responsibility for decisions they may not be able to explain.</dd>
+          <dd>Faster shortlists, but answerable for decisions they may not be able to explain.</dd>
         </div>
         <div>
           <dt>Employers</dt>
-          <dd>The quality of their hires, their costs, their legal risk and their reputation.</dd>
+          <dd>Hire quality, cost, legal risk and reputation.</dd>
         </div>
         <div>
           <dt>Regulators</dt>
-          <dd>They need evidence (audits, notices, records) to check that screening tools are lawful and fair.</dd>
+          <dd>Need audits, notices and records to check that tools are lawful and fair.</dd>
         </div>
         <div>
           <dt>The public</dt>
-          <dd>Fair access to work, trust in how AI is used, and the energy that large AI models consume.</dd>
+          <dd>Fair access to work, trust in AI, and the energy AI uses.</dd>
         </div>
       </dl>
     </section>

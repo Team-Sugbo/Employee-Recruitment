@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Simulator | AI Hiring Ethics Simulator</title>
+  <title>Simulator | Employee Recruitment</title>
   <meta name="description" content="Choose how an organization deploys AI screening of job applicants and see the ethical consequences, rule by rule.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23172033'/%3E%3Crect x='15' y='5' width='2' height='22' fill='%23fff'/%3E%3Crect x='17' y='9' width='9' height='5' rx='1' fill='%234d92e6'/%3E%3Crect x='7' y='18' width='8' height='5' rx='1' fill='%23e06a6b'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,7 +18,7 @@
   <a class="skip-link" href="#main">Skip to main content</a>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="site-title" href="index.html">AI Hiring Ethics Simulator</a>
+      <a class="site-title" href="index.html">Employee Recruitment</a>
       <nav aria-label="Main">
         <ul class="nav-list">
           <li><a href="index.html">Home</a></li>
@@ -34,7 +34,7 @@
     <!-- Intro, presets and reset -->
     <section class="container page-intro" aria-labelledby="page-heading">
       <h1 id="page-heading">Simulator</h1>
-      <p class="lede">Choose how the organization deploys its AI screening tool. Every indicator starts at 50 and moves only when a written rule fires. Scores update as soon as you choose.</p>
+      <p class="lede">Pick one option per decision. Every score starts at 50 and updates as you choose.</p>
       <div class="toolbar">
         <span class="toolbar-label" id="presets-label">Try a preset:</span>
         <div class="button-group" id="preset-buttons" role="group" aria-labelledby="presets-label"></div>
@@ -55,13 +55,13 @@
       <!-- Dashboard -->
       <section class="dashboard" aria-labelledby="dashboard-heading">
         <h2 id="dashboard-heading">Consequence dashboard</h2>
-        <p class="small">Each bar starts at the baseline of 50. Bars to the right (blue) are better than baseline; bars to the left (red) are worse. Higher is better for every indicator.</p>
+        <p class="small">Bars grow from 50: right (blue) is better, left (red) is worse.</p>
         <div class="chart-box">
           <canvas id="score-chart" role="img" aria-label="Bar chart of indicator scores"></canvas>
         </div>
         <p class="chart-fallback" id="chart-fallback" hidden>The chart library could not load. The indicator scores below show the same numbers.</p>
         <h3>Interactions <span class="small" id="interaction-count"></span></h3>
-        <p class="small">An interaction adds an extra effect when two particular choices are combined.</p>
+        <p class="small">Extra effects when two choices are combined.</p>
         <ul class="interaction-list" id="interaction-list"></ul>
       </section>
     </div>
@@ -76,7 +76,7 @@
     <!-- Ethical explanation -->
     <section class="container section" aria-labelledby="explain-heading">
       <h2 id="explain-heading">Ethical explanation</h2>
-      <p>Built from the rules your choices triggered, using the reasoning written in each rule.</p>
+      <p>Built from the rules your choices triggered.</p>
       <div class="explain-grid">
         <div class="explain-col">
           <h3>Who gains</h3>
@@ -96,22 +96,25 @@
     <!-- Rule trace -->
     <section class="container section" aria-labelledby="trace-heading">
       <h2 id="trace-heading">Why these numbers?</h2>
-      <p>Every row is one rule that fired. Rows are grouped by indicator, and the last row of each group shows the sum. All weights are hypothetical, set by group judgment from cited evidence; follow a rule ID to see its evidence.</p>
-      <!-- tabindex lets keyboard users scroll the table sideways on small screens -->
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Rule trace for the current choices">
-        <table id="trace-table">
-          <caption>Rule trace for the current choices</caption>
-          <thead>
-            <tr>
-              <th scope="col">Rule</th>
-              <th scope="col">IF</th>
-              <th scope="col">Change</th>
-              <th scope="col">Because</th>
-            </tr>
-          </thead>
-          <!-- js/simulator.js adds one <tbody> per indicator here -->
-        </table>
-      </div>
+      <p>Each score is 50 plus the rules your choices triggered. All weights are hypothetical, set by group judgment from cited evidence.</p>
+      <details class="disclosure">
+        <summary>Show the rules behind the numbers <span id="trace-count"></span></summary>
+        <!-- tabindex lets keyboard users scroll the table sideways on small screens -->
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Rule trace for the current choices">
+          <table id="trace-table">
+            <caption>Rule trace for the current choices</caption>
+            <thead>
+              <tr>
+                <th scope="col">Rule</th>
+                <th scope="col">IF</th>
+                <th scope="col">Change</th>
+                <th scope="col">Because</th>
+              </tr>
+            </thead>
+            <!-- js/simulator.js adds one <tbody> per indicator here -->
+          </table>
+        </div>
+      </details>
     </section>
   </main>
 

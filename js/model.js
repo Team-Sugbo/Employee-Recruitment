@@ -36,69 +36,69 @@ const MODEL = {
   },
 
   // ---------- Decision variables V1–V7 ----------
-  // Each option id is what rules, presets and the URL hash refer to.
+  // Each option id is what rules, presets and the URL hash refer to. short: the label used in the overview table.
   variables: [
     {
       id: 'V1', name: 'Training data',
       question: 'What does the screening tool learn its criteria from?',
       options: [
-        { id: 'historical', label: 'Historical company hires', description: 'Learns from who the company hired in the past.' },
-        { id: 'rebalanced', label: 'Audited and rebalanced dataset', description: 'Past data is checked for bias and rebalanced across groups before training.' },
-        { id: 'skills', label: 'Skills-based criteria with no historical outcomes', description: 'Uses a skills list written from a job analysis; nothing is learned from past hiring outcomes.' }
+        { id: 'historical', short: 'Historical', label: 'Historical company hires', description: 'Learns from who the company hired in the past.' },
+        { id: 'rebalanced', short: 'Rebalanced', label: 'Audited and rebalanced dataset', description: 'Past data is checked for bias and rebalanced across groups before training.' },
+        { id: 'skills', short: 'Skills-based', label: 'Skills-based criteria with no historical outcomes', description: 'Uses a skills list written from a job analysis; nothing is learned from past hiring outcomes.' }
       ]
     },
     {
       id: 'V2', name: 'Applicant features used',
       question: 'Which applicant information does the tool look at?',
       options: [
-        { id: 'cvOnly', label: 'CV job-relevant fields only', description: 'Skills, experience and qualifications that relate to the job.' },
-        { id: 'proxies', label: 'CV + proxy fields (address, school, employment gaps)', description: 'Adds fields that can stand in for protected traits such as race, class, sex or disability.' },
-        { id: 'videoSocial', label: 'CV + video interview and social media analysis', description: 'Adds automated analysis of recorded video interviews and public social media.' }
+        { id: 'cvOnly', short: 'CV only', label: 'CV job-relevant fields only', description: 'Skills, experience and qualifications that relate to the job.' },
+        { id: 'proxies', short: 'CV + proxies', label: 'CV + proxy fields (address, school, employment gaps)', description: 'Adds fields that can stand in for protected traits such as race, class, sex or disability.' },
+        { id: 'videoSocial', short: 'CV + video/social', label: 'CV + video interview and social media analysis', description: 'Adds automated analysis of recorded video interviews and public social media.' }
       ]
     },
     {
       id: 'V3', name: 'Human oversight',
       question: 'Does a person check the tool’s rejections?',
       options: [
-        { id: 'noReview', label: 'None (fully automated rejection)', description: 'The tool rejects applicants with no human involvement.' },
-        { id: 'borderline', label: 'Human reviews borderline cases', description: 'A recruiter checks applicants who score close to the cut-off.' },
-        { id: 'allRejections', label: 'Human reviews every rejection', description: 'A recruiter confirms every rejection before it is sent.' }
+        { id: 'noReview', short: 'None', label: 'None (fully automated rejection)', description: 'The tool rejects applicants with no human involvement.' },
+        { id: 'borderline', short: 'Borderline', label: 'Human reviews borderline cases', description: 'A recruiter checks applicants who score close to the cut-off.' },
+        { id: 'allRejections', short: 'Every rejection', label: 'Human reviews every rejection', description: 'A recruiter confirms every rejection before it is sent.' }
       ]
     },
     {
       id: 'V4', name: 'Bias audit',
       question: 'Is the tool checked for unequal outcomes across groups?',
       options: [
-        { id: 'noAudit', label: 'None', description: 'Selection rates by group are never measured.' },
-        { id: 'internal', label: 'Internal annual audit', description: 'The company’s own staff check selection rates once a year.' },
-        { id: 'independent', label: 'Independent quarterly audit with published results', description: 'An outside auditor checks every three months and the summary is made public.' }
+        { id: 'noAudit', short: 'None', label: 'None', description: 'Selection rates by group are never measured.' },
+        { id: 'internal', short: 'Internal', label: 'Internal annual audit', description: 'The company’s own staff check selection rates once a year.' },
+        { id: 'independent', short: 'Independent', label: 'Independent quarterly audit with published results', description: 'An outside auditor checks every three months and the summary is made public.' }
       ]
     },
     {
       id: 'V5', name: 'Transparency to applicants',
       question: 'What are applicants told about the AI screening?',
       options: [
-        { id: 'noNotice', label: 'None', description: 'Applicants are not told that AI is used.' },
-        { id: 'notice', label: 'Notice that AI is used', description: 'Applicants are told before applying that an automated tool screens applications.' },
-        { id: 'fullRights', label: 'Notice + explanation + right to appeal', description: 'Applicants are told, can get the main reasons for their result, and can ask for a human to reconsider.' }
+        { id: 'noNotice', short: 'None', label: 'None', description: 'Applicants are not told that AI is used.' },
+        { id: 'notice', short: 'Notice', label: 'Notice that AI is used', description: 'Applicants are told before applying that an automated tool screens applications.' },
+        { id: 'fullRights', short: 'Notice + appeal', label: 'Notice + explanation + right to appeal', description: 'Applicants are told, can get the main reasons for their result, and can ask for a human to reconsider.' }
       ]
     },
     {
       id: 'V6', name: 'Model type and hosting',
       question: 'What kind of system does the screening, and where does it run?',
       options: [
-        { id: 'cloudLLM', label: 'Large cloud LLM', description: 'A large general-purpose language model run by an outside cloud provider.' },
-        { id: 'localModel', label: 'Small locally hosted model', description: 'A small model built for this one task, run on the company’s own servers.' },
-        { id: 'keywordFilter', label: 'Simple keyword-rule filter', description: 'Fixed rules that look for required words and qualifications in the CV.' }
+        { id: 'cloudLLM', short: 'Cloud LLM', label: 'Large cloud LLM', description: 'A large general-purpose language model run by an outside cloud provider.' },
+        { id: 'localModel', short: 'Local model', label: 'Small locally hosted model', description: 'A small model built for this one task, run on the company’s own servers.' },
+        { id: 'keywordFilter', short: 'Keywords', label: 'Simple keyword-rule filter', description: 'Fixed rules that look for required words and qualifications in the CV.' }
       ]
     },
     {
       id: 'V7', name: 'Data retention',
       question: 'How long is applicant data kept?',
       options: [
-        { id: 'indefinite', label: 'Indefinite', description: 'Applicant data is kept with no end date.' },
-        { id: 'sixMonths', label: '6 months', description: 'Data is deleted six months after the hiring decision.' },
-        { id: 'deleteAfter', label: 'Delete after the hiring decision', description: 'Data is deleted as soon as the hiring decision is made.' }
+        { id: 'indefinite', short: 'Forever', label: 'Indefinite', description: 'Applicant data is kept with no end date.' },
+        { id: 'sixMonths', short: '6 months', label: '6 months', description: 'Data is deleted six months after the hiring decision.' },
+        { id: 'deleteAfter', short: 'Delete after', label: 'Delete after the hiring decision', description: 'Data is deleted as soon as the hiring decision is made.' }
       ]
     }
   ],
@@ -113,7 +113,7 @@ const MODEL = {
       id: 'I1', short: 'Equity', name: 'Equity', courseArea: 'equity', value: 'fairness',
       measures: 'Fairness of shortlists across groups (sex, race/ethnicity, age, disability, class).',
       higherMeans: 'Higher = shortlists are more likely to pass an adverse-impact check, where each group’s selection rate is at least four-fifths (80%) of the most-selected group’s rate.',
-      stakeholder: 'Marginalized applicant groups (e.g., women, older workers, persons with disabilities, ethnic minorities, applicants from low-income areas)',
+      stakeholder: 'Marginalized applicant groups',
       interpret: {
         low: 'Adverse impact is likely: some groups’ selection rates would probably fall below four-fifths of the top group’s.',
         mid: 'Uncertain: disparities may exist and would need to be measured.',
