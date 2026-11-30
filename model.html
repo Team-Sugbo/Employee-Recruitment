@@ -10,8 +10,9 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ecebe6'/%3E%3Crect x='15' y='5' width='2' height='22' fill='%23000'/%3E%3Crect x='17' y='9' width='9' height='5' rx='1' fill='%231e4fa3'/%3E%3Crect x='7' y='18' width='8' height='5' rx='1' fill='%23d8431b'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Public+Sans:ital,wght@0,400..700;1,400..700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Public+Sans:ital,wght@0,400..700;1,400..700&display=swap">
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js"></script>
 </head>
 <body>
   <!-- Navigation (same on every page) -->
@@ -30,6 +31,9 @@
           <li><a href="references.html">References &amp; AI Use</a></li>
         </ul>
       </nav>
+      <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Dark mode" hidden>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 1.75a8.25 8.25 0 0 0 0 16.5z" fill="currentColor"/></svg>
+      </button>
     </div>
     <div class="scroll-progress" aria-hidden="true"></div>
   </header>

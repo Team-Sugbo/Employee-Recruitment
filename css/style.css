@@ -1,6 +1,7 @@
 /* style.css: shared styles for all four pages (index, simulator, model, references).
-   Colours are tokens below. simulator.js reads --gain, --loss, --ink, --ink-2, --rule and --font for the chart;
-   hero.js reads --ink, --gain, --loss and --highlight for the home-page animation.
+   Colours are tokens below, with a second set for dark mode. simulator.js reads --gain, --loss, --ink, --on-ink,
+   --ink-2, --rule, --preview-fill and --font for the chart; hero.js reads --ink, --gain, --loss and --highlight
+   for the home-page animation. Both repaint when js/theme.js switches between light and dark.
    Design idea: "the screen", drawn like a CV marked up on office paper: black ink, cobalt pen for
    shortlisted / better, vermilion stamp for rejected / worse, highlighter yellow for "look here".
    Every effect is a scan line passing over something. */
@@ -28,8 +29,12 @@
   --highlight: #fde96b;      /* highlighter */
   --selected: #efeee9;
   --todo: #fff2a8;
+  --wash: rgba(0, 0, 0, 0.06);           /* a faint shade for hover and the scan line */
+  --sheen: rgba(255, 255, 255, 0.3);     /* the light sweep across the primary button */
+  --on-ink-2: rgba(255, 255, 255, 0.72); /* secondary text on an ink background */
+  --preview-fill: rgba(255, 255, 255, 0.6);  /* simulator.js: fill of the chart's hover preview */
   --font: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Bricolage Grotesque", "Public Sans", system-ui, sans-serif;
+  --font-display: "Archivo", "Public Sans", system-ui, sans-serif;
   --radius-s: 8px;    /* tags and small controls */
   --radius-m: 14px;   /* option groups, tables, cards */
   --radius-l: 22px;   /* large panels */
@@ -38,6 +43,36 @@
   --header-h: 64px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Dark mode: the same marked-up CV on carbon paper. Ink turns paper-white, the pens are lifted a shade so they
+   stay readable, and the highlighter dims so light text on it stays readable. js/theme.js sets data-theme. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #151412;
+  --surface: #1e1d1a;
+  --surface-hover: #252420;
+  --ink: #ecebe6;
+  --ink-hover: #d6d4cd;
+  --on-ink: #151412;
+  --ink-2: #a6a39a;
+  --rule: #363430;
+  --rule-strong: #77746b;
+  --gain: #6f93e8;
+  --gain-text: #93aff0;
+  --gain-tint: #1f2a40;
+  --gain-on-ink: #1e4fa3;
+  --loss: #e85d33;
+  --loss-text: #f38f6d;
+  --loss-tint: #3d231b;
+  --loss-on-ink: #b0330f;
+  --highlight: #625716;
+  --selected: #2c2b27;
+  --todo: #4d4513;
+  --wash: rgba(255, 255, 255, 0.07);
+  --sheen: rgba(255, 255, 255, 0.6);
+  --on-ink-2: rgba(21, 20, 18, 0.7);
+  --preview-fill: rgba(21, 20, 18, 0.55);
 }
 
 /* ---------- Base ---------- */
@@ -77,8 +112,8 @@ h3 {
 
 h1 {
   font-size: clamp(2.75rem, 6.5vw, 5rem);
-  font-weight: 720;
-  font-variation-settings: "wdth" 88;
+  font-weight: 800;
+  font-stretch: 88%;   /* Archivo is a variable font: 100% is normal width, lower is narrower */
   letter-spacing: -0.02em;
   line-height: 0.98;
 }
@@ -261,12 +296,13 @@ code {
 
 .header-inner nav {
   flex: 1 1 100%;
+  order: 1;  /* after the dark mode switch, so the switch stays on the title's row */
 }
 
 /* Small screens: the four links sit in a 2 × 2 grid under the title (one row from 768px up) */
 .nav-list {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2px 4px;
   width: calc(100% + 12px);
   margin: 4px 0 0 -12px;
@@ -287,6 +323,14 @@ code {
   transition: color 0.2s;
 }
 
+/* Very narrow phones: let a long link wrap onto two lines instead of pushing the page sideways */
+@media (max-width: 359px) {
+  .nav-list a {
+    white-space: normal;
+    line-height: 1.25;
+  }
+}
+
 /* The current page: black text (the other links are grey) */
 .nav-list a[aria-current="page"] {
   color: var(--ink);
@@ -295,6 +339,42 @@ code {
 /* Hover: the link text simply turns red */
 .nav-list a:hover {
   color: var(--loss-text);
+}
+
+/* Dark mode switch (js/theme.js): a half-filled circle, grey like the links and red on hover.
+   On small screens it sits at the right of the title; the links wrap onto the row below. */
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-right: -10px;  /* line the icon up with the page edge */
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.theme-toggle[hidden] {
+  display: none;  /* hidden until js/theme.js runs, since it does nothing without JavaScript */
+}
+
+.theme-toggle:hover {
+  color: var(--loss-text);
+}
+
+.theme-toggle svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.5s var(--ease-spring);
+}
+
+/* In dark mode the circle turns half a turn, so the filled side swaps */
+[data-theme="dark"] .theme-toggle svg {
+  transform: rotate(180deg);
 }
 
 /* Reading progress: a thin black line under the header that fills as you scroll (where supported) */
@@ -344,7 +424,7 @@ code {
 }
 
 .button:hover {
-  background: rgba(0, 0, 0, 0.06);
+  background: var(--wash);
 }
 
 .button:active {
@@ -371,7 +451,7 @@ code {
   bottom: 0;
   left: -45%;
   width: 35%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  background: linear-gradient(90deg, transparent, var(--sheen), transparent);
   transform: skewX(-20deg);
   pointer-events: none;
 }
@@ -403,16 +483,25 @@ code {
   padding-top: clamp(40px, 7vw, 88px);
 }
 
+/* The hero's box is a size container, so the title can be sized from its width (cqi = 1% of that width) */
+.hero .container {
+  container-type: inline-size;
+}
+
+/* One line at every screen size: "Employee Recruitment" is about 9.2 times as wide as the font size in Archivo,
+   so 10.5cqi fills about 97% of the width */
 .hero-title {
   position: relative;
   width: fit-content;
   max-width: 100%;
   margin: 0 0 clamp(24px, 4vw, 48px);
-  font-size: clamp(3.25rem, 10.5vw, 9rem);
-  font-weight: 720;
-  font-variation-settings: "wdth" 84;
-  letter-spacing: -0.018em;
+  font-size: clamp(2.5rem, 9.4vw, 8.25rem);  /* for browsers without cqi */
+  font-size: 10.5cqi;
+  font-weight: 800;
+  font-stretch: 82%;
+  letter-spacing: -0.02em;
   line-height: 0.92;
+  white-space: nowrap;
 }
 
 .hero-title .scan-text {
@@ -532,7 +621,7 @@ code {
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: var(--radius-l);
-  background: var(--ink);
+  background: #000;  /* black letterbox behind the video in both themes */
 }
 
 .video-frame iframe {
@@ -771,7 +860,7 @@ code {
   bottom: 0;
   left: -90px;
   width: 90px;
-  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.06) 85%, var(--ink));
+  background: linear-gradient(90deg, transparent, var(--wash) 85%, var(--ink));
   opacity: 0;
   pointer-events: none;
 }
@@ -1064,7 +1153,7 @@ td.is-loss {
 .strip-id {
   font-size: 0.6875rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--on-ink-2);
 }
 
 .strip-num {
@@ -1609,6 +1698,12 @@ tbody tr.is-target {
 
   .header-inner nav {
     flex: none;
+    order: 0;
+    margin-left: auto;  /* links and switch sit together on the right */
+  }
+
+  .theme-toggle {
+    margin-left: -8px;  /* same spacing as between two links */
   }
 
   .nav-list {

@@ -26,9 +26,10 @@ It is **not** an AI screener, and it uses **no AI at runtime**. The model is ful
 | `js/model-page.js` | Builds the tables on `model.html` and the reference list on `references.html` from `js/model.js` |
 | `js/hero.js` | The animated "AI screen" on the home page: dots drift slowly through a gate and ease into shortlisted or rejected. Decorative only: its numbers are for the picture, not the model |
 | `js/site.js` | Small effects shared by every page: section headings scanned into view, and the current section marked in the "On this page" bar |
+| `js/theme.js` | Light or dark mode. Loaded in each page's `<head>` so the colours are right before the page is drawn; follows the device setting until the visitor uses the switch in the header, then remembers that choice |
 | `.tours/how-the-simulator-works.tour` | A step-by-step code walkthrough (open with the CodeTour extension in VS Code) |
 
-Script order matters: each page loads `model.js`, then `engine.js`, then its page script, then `site.js` last. The home page loads only `hero.js` and `site.js`.
+Script order matters: each page loads `model.js`, then `engine.js`, then its page script, then `site.js` last. The home page loads only `hero.js` and `site.js`. `theme.js` is the exception: it loads in the `<head>` of every page.
 
 Every effect respects the visitor's "reduce motion" setting: the hero becomes a still picture, headings and scores appear without animation.
 
@@ -70,7 +71,7 @@ python -m http.server 8000
 # then open http://localhost:8000/
 ```
 
-Opening `index.html` directly also works. Chart.js and the fonts (Bricolage Grotesque and Public Sans) load from CDNs, so you need an internet connection for the chart and fonts; without it, the simulator shows the scores as cards and a text note instead of the chart.
+Opening `index.html` directly also works. Chart.js and the fonts (Archivo and Public Sans) load from CDNs, so you need an internet connection for the chart and fonts; without it, the simulator shows the scores as cards and a text note instead of the chart.
 
 ## Publish on GitHub Pages
 

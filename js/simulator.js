@@ -30,6 +30,7 @@ function init() {
   document.getElementById('reset-button').addEventListener('click', resetDecisions);
   document.getElementById('copy-link-button').addEventListener('click', copyLink);
   window.addEventListener('hashchange', loadFromHash);  // someone pasted a shared link into this tab
+  document.addEventListener('themechange', redrawChart);  // light/dark switch (js/theme.js)
   // Wait for the web font, so Chart.js measures its labels in the font it will actually draw with
   document.fonts.ready.then(loadFromHash);
 }
@@ -234,6 +235,15 @@ function renderChart(result) {
   chart.update();
 }
 
+// redrawChart(): rebuilds the chart in the current theme's colours (Chart.js keeps the colours it was given)
+function redrawChart() {
+  if (chart === null) return;
+  clearPreview();  // the new chart starts without a hover outline
+  chart.destroy();
+  chart = null;
+  renderChart(computeScores(decisions));
+}
+
 // chartConfig(labels, bars, colors) → Chart.js settings for a horizontal bar chart on a 0–100 scale
 function chartConfig(labels, bars, colors) {
   // Both datasets share the same bar shape; grouped: false draws them on top of each other, not side by side
@@ -246,8 +256,8 @@ function chartConfig(labels, bars, colors) {
         // The scores for the current choices
         Object.assign({ label: 'Score', data: bars, backgroundColor: colors, order: 2 }, barShape),
         // The hover preview (see showPreview): a dark outline drawn on top (lower order = drawn later),
-        // with a see-through white fill that lightens the part of the real bar it covers
-        Object.assign({ label: 'Preview', data: [], backgroundColor: 'rgba(255, 255, 255, 0.6)',
+        // with a see-through fill in the page colour that fades the part of the real bar it covers
+        Object.assign({ label: 'Preview', data: [], backgroundColor: cssVar('--preview-fill'),
           borderColor: cssVar('--ink'), borderWidth: 2, order: 1 }, barShape)
       ]
     },
@@ -261,6 +271,8 @@ function chartConfig(labels, bars, colors) {
           filter: function (item) { return item.datasetIndex === 0; },  // no tooltip for the preview outline
           callbacks: { label: tooltipLabel },
           backgroundColor: cssVar('--ink'),
+          titleColor: cssVar('--on-ink'),
+          bodyColor: cssVar('--on-ink'),
           padding: 10,
           cornerRadius: 8,
           displayColors: false

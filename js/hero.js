@@ -50,6 +50,23 @@ function initField() {
     pointer = { x: event.clientX - box.left, y: event.clientY - box.top };
   });
   fieldStage.addEventListener('pointerleave', function () { pointer = null; });
+
+  // Light/dark switch (js/theme.js): pick up the new colours and repaint, keeping the dots where they are
+  document.addEventListener('themechange', function () {
+    readPalette();
+    drawField();
+  });
+}
+
+// readPalette(): reads the colours from css/style.css, so they follow light or dark mode
+function readPalette() {
+  const style = getComputedStyle(document.documentElement);
+  palette = {
+    ink: rgb(style.getPropertyValue('--ink')),
+    gain: rgb(style.getPropertyValue('--gain')),
+    loss: rgb(style.getPropertyValue('--loss')),
+    highlight: rgb(style.getPropertyValue('--highlight'))
+  };
 }
 
 // setupField(): sizes the canvas (sharp on high-density screens) and fills it with dots
@@ -63,13 +80,7 @@ function setupField() {
   fieldCanvas.height = Math.round(box.height * ratio);
   fieldContext.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-  const style = getComputedStyle(document.documentElement);
-  palette = {
-    ink: rgb(style.getPropertyValue('--ink')),
-    gain: rgb(style.getPropertyValue('--gain')),
-    loss: rgb(style.getPropertyValue('--loss')),
-    highlight: rgb(style.getPropertyValue('--highlight'))
-  };
+  readPalette();
 
   const count = Math.round(field.width * field.height / DENSITY);
   dots = [];
