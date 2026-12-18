@@ -59,7 +59,6 @@ Edit only `js/model.js`. The simulator, the How the Model Works page and the ref
 - To change a weight, edit the rule's `then.delta` and update its `weightRationale`.
 - To add a rule, copy an existing rule object, give it a new `id` (e.g. `R2.15`), and add a one-line comment above it.
 - Text in `model.js` is inserted into the pages as HTML (so `<em>` works in references). Only put your own trusted text there.
-- When you have confirmed a source marked `[VERIFY]`, clear its `verify` field (`verify: ''`).
 
 ## Run it locally
 
@@ -85,8 +84,6 @@ All paths in the site are relative, so it works under the `/<repo>/` sub-path.
 
 - The final title, if the group changes the working title "Employee Recruitment": the header link and `<title>` on all four pages, the home page heading and subtitle, and this README
 - `[YOUTUBE_VIDEO_ID]` in `index.html` (the part after `watch?v=` in the YouTube link)
-- `[TO BE COMPLETED BY GROUP]` in the AI-use declaration and `[ROLE]` / `[SPECIFIC CONTRIBUTIONS]` in `references.html`
-- Every `[VERIFY]` note on `references.html` (open each source and confirm the flagged detail)
 
 ## Requirements checklist
 

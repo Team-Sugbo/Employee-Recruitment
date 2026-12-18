@@ -327,9 +327,8 @@ function referencesHtml() {
     const ruleLinks = rulesUsing(source.id).map(function (ruleId) {
       return `<a href="model.html#rule-${ruleId}">${ruleId}</a>`;
     });
-    const verify = source.verify ? `<span class="ref-meta"><span class="verify">[VERIFY]</span> ${source.verify}</span>` : '';
     return `<li id="src-${source.id}">${source.apa} <a href="${source.url}">${source.url}</a>
-        <span class="ref-meta">Supports: ${ruleLinks.join(', ')}</span>${verify}</li>`;
+        <span class="ref-meta">Supports: ${ruleLinks.join(', ')}</span></li>`;
   }).join('');
 }
 

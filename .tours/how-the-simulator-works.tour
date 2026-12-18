@@ -53,9 +53,9 @@
     },
     {
       "file": "js/model.js",
-      "line": 1500,
+      "line": 1499,
       "title": "9. Sources",
-      "description": "The ids in each rule's `evidence` list point here. `apa` is the full APA 7 reference, `cite` the short in-text form, and `verify` lists anything the group still has to check (it shows as **[VERIFY]** on the References page). Clear `verify` once a source is confirmed."
+      "description": "The ids in each rule's `evidence` list point here. `apa` is the full APA 7 reference and `cite` the short in-text form."
     },
     {
       "file": "js/engine.js",

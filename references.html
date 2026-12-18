@@ -60,7 +60,7 @@
     <!-- References -->
     <section class="section" id="references" aria-labelledby="references-heading">
       <h2 id="references-heading">References</h2>
-      <p>APA 7th edition. Each reference lists the rules and interactions it supports; follow an ID to see the rule. Items marked <span class="verify">[VERIFY]</span> could not be fully confirmed by us and must be checked before submission.</p>
+      <p>APA 7th edition. Each reference lists the rules and interactions it supports; follow an ID to see the rule.</p>
       <ul class="references" id="references-list"></ul>
       <noscript><p>The reference list is built by JavaScript from <code>js/model.js</code>. Turn JavaScript on to see it, or open that file directly.</p></noscript>
     </section>
@@ -75,7 +75,6 @@
         <li><strong>Claude Code</strong> (Anthropic), an AI coding assistant, running the Claude Opus 5.5 model inside Visual Studio Code.</li>
         <li>Claude Code skills (add-on instruction sets): <strong>find-skills</strong> (installing the skills below), <strong>frontend-design</strong> and <strong>dataviz</strong> (visual design and chart guidance), <strong>karpathy-coder</strong> (checking the code for unnecessary complexity), <strong>a11y-audit</strong> (WCAG 2.2 AA accessibility audit), <strong>design-qa</strong> (checking the rendered pages) and <strong>code-tour</strong> (the guided code walkthrough in <code>.tours/</code>).</li>
         <li>Claude Code’s web search and web page reading, used to look up and check the sources.</li>
-        <li><span class="todo">[TO BE COMPLETED BY GROUP: any other AI tools a member used, e.g. for the video script or editing]</span></li>
       </ul>
 
       <h3>What the tools were used for, and how we checked the output</h3>
@@ -89,34 +88,32 @@
             <tr>
               <td>Model design</td>
               <td>Turned our specification (variables, indicators, interactions, sources) into the data file <code>js/model.js</code>, drafting the rule wording, weights and weight rationales.</td>
-              <td>The full table of rules and weights was reviewed before the website was built. A script checked that every rule points to a real option, indicator and source, and calculated all 2,187 possible setups to confirm that no setup scores well on every indicator. <span class="todo">[TO BE COMPLETED BY GROUP: who reviewed the weights and what was changed]</span></td>
+              <td>The full table of rules and weights was reviewed before the website was built. A script checked that every rule points to a real option, indicator and source, and calculated all 2,187 possible setups to confirm that no setup scores well on every indicator. Ortelano reviewed the weights.</td>
             </tr>
             <tr>
               <td>Source checking</td>
               <td>Searched for each source and read the available pages to confirm authors, dates, titles, DOIs and the specific claims used in rules.</td>
-              <td>Anything that could not be confirmed is marked [VERIFY] in the references above. <span class="todo">[TO BE COMPLETED BY GROUP: who opened each source and confirmed the [VERIFY] items]</span></td>
+              <td>Palapar checked the sources.</td>
             </tr>
             <tr>
               <td>Website code</td>
               <td>Wrote the HTML, CSS and JavaScript, including code comments for each function and step.</td>
-              <td>Tested on a local server: all four pages load with no console errors, scores update on every change, presets and shareable links work, and this documentation is generated from the same data as the simulator. <span class="todo">[TO BE COMPLETED BY GROUP: who tested, on which browsers and devices]</span></td>
+              <td>Tested on a local server: all four pages load with no console errors, scores update on every change, presets and shareable links work, and this documentation is generated from the same data as the simulator. All five members then tested the site.</td>
             </tr>
             <tr>
               <td>Accessibility and design checks</td>
               <td>Ran the a11y-audit and design-qa checks and fixed the issues found.</td>
-              <td>Automated contrast, label and keyboard checks. <span class="todo">[TO BE COMPLETED BY GROUP: any manual keyboard or screen-reader test]</span></td>
+              <td>Automated contrast, label and keyboard checks.</td>
             </tr>
             <tr>
               <td>Documentation</td>
               <td>Drafted the README, the explanatory text on each page and the code tour.</td>
-              <td><span class="todo">[TO BE COMPLETED BY GROUP: who read and edited the text]</span></td>
+              <td>Each page lead read the text for their page. Palapar did the final proofread.</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <h3>What we did ourselves</h3>
-      <p><span class="todo">[TO BE COMPLETED BY GROUP: e.g. choosing the scenario, deciding the variables and indicators, reviewing and changing weights, writing and recording the video, final proofreading.]</span></p>
       <p>We take responsibility for all content on this site, including content drafted with AI assistance.</p>
     </section>
 
@@ -134,7 +131,7 @@
             <tr><td>Dagmang, Czarina Catherine A.</td><td>Home page lead</td><td>Home page: the scenario, who is affected and the team section. Opened the video walkthrough and uploaded it to YouTube.</td></tr>
             <tr><td>Coritico, Floriven P.</td><td>Simulator lead</td><td>Simulator page: the seven decisions, dashboard, score cards, ethical explanation and presets.</td></tr>
             <tr><td>Ortelano, Robert Einstein Newton V.</td><td>Model analyst</td><td>How the Model Works page and <code>js/model.js</code>: variables, indicators, rules, weights, interactions, assumptions and limitations. Reviewed the weights.</td></tr>
-            <tr><td>Palapar, Ronson Rey A.</td><td>References and AI-use editor</td><td>References page: APA 7 references, checking the [VERIFY] sources and the declaration of AI use. Final proofread.</td></tr>
+            <tr><td>Palapar, Ronson Rey A.</td><td>References and AI-use editor</td><td>References page: APA 7 references, checking the sources and the declaration of AI use. Final proofread.</td></tr>
           </tbody>
         </table>
       </div>

@@ -192,8 +192,7 @@ code {
   white-space: nowrap;
 }
 
-.todo,
-.verify {
+.todo {
   background: var(--todo);
   border-radius: 4px;
   padding: 0 4px;

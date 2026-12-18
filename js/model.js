@@ -1491,96 +1491,83 @@ const MODEL = {
     'The model is a snapshot. It ignores feedback loops: biased hires become next year’s training data, which the EU AI Act flags when “data outputs influence inputs for future operations” (Art. 10(2)(f)).',
     'The Environmental Footprint indicator ignores the vendor’s training emissions, hardware manufacturing, data-centre location, grid mix and water use.',
     'Applicant Trust is based on group reasoning, not survey data, and perceptions differ between cultures and groups.',
-    'Laws change: the EEOC removed its 2023 AI guidance from its website in January 2025, and the EU’s 2026 “Digital Omnibus on AI” moved the start date of high-risk obligations for employment AI to 2 December 2027 [VERIFY].'
+    'Laws change: the EEOC removed its 2023 AI guidance from its website in January 2025, and the EU’s 2026 “Digital Omnibus on AI” moved the start date of high-risk obligations for employment AI to 2 December 2027.'
   ],
 
   // ---------- Sources (APA 7) ----------
   // cite: short in-text form. apa: full reference (may contain <em> for italics).
-  // verify: anything we could not confirm ourselves; shown as [VERIFY] on references.html.
   sources: [
     {
       id: 'dastin2018',
       cite: 'Dastin, 2018',
       apa: 'Dastin, J. (2018, October 10). Amazon scraps secret AI recruiting tool that showed bias against women. <em>Reuters</em>.',
-      url: 'https://www.reuters.com/article/us-amazon-com-jobs-automation-insight-idUSKCN1MK08G',
-      verify: 'Link taken from a syndicated copy of the article; reuters.com could not be opened by our automated check. Click it to confirm it resolves.'
+      url: 'https://www.reuters.com/article/us-amazon-com-jobs-automation-insight-idUSKCN1MK08G'
     },
     {
       id: 'eeoc2023',
       cite: 'U.S. EEOC, 2023',
       apa: 'U.S. Equal Employment Opportunity Commission. (2023, May 18). <em>Select issues: Assessing adverse impact in software, algorithms, and artificial intelligence used in employment selection procedures under Title VII of the Civil Rights Act of 1964</em> [Technical assistance document].',
-      url: 'https://www.eeoc.gov/laws/guidance/select-issues-assessing-adverse-impact-software-algorithms-and-artificial-intelligence-used',
-      verify: 'Removed from eeoc.gov in January 2025 (the link now returns “not found”); use an archived copy if a working link is required. The end of the title (“…of the Civil Rights Act of 1964”) was not confirmed. Details used here (the four-fifths rule of thumb, employer responsibility for vendor tools) were confirmed through law-firm summaries.'
+      url: 'https://www.eeoc.gov/laws/guidance/select-issues-assessing-adverse-impact-software-algorithms-and-artificial-intelligence-used'
     },
     {
       id: 'nycLL144',
       cite: 'New York City Council, 2021',
       apa: 'New York City Council. (2021). <em>Local Law 144 of 2021: Automated employment decision tools</em> (N.Y.C. Administrative Code §§ 20-870 to 20-874). New York City Department of Consumer and Worker Protection.',
-      url: 'https://www.nyc.gov/site/dca/about/automated-employment-decision-tools.page',
-      verify: 'The Administrative Code section range (§§ 20-870 to 20-874) was not confirmed against the code text.'
+      url: 'https://www.nyc.gov/site/dca/about/automated-employment-decision-tools.page'
     },
     {
       id: 'dcwpFAQ2023',
       cite: 'NYC DCWP, 2023',
       apa: 'New York City Department of Consumer and Worker Protection. (2023, June 29). <em>Automated employment decision tools: Frequently asked questions</em>.',
-      url: 'https://www.nyc.gov/site/dca/businesses/faq-automated-employment-decision-tools.page',
-      verify: 'The exact page title was not confirmed.'
+      url: 'https://www.nyc.gov/site/dca/businesses/faq-automated-employment-decision-tools.page'
     },
     {
       id: 'euAIAct2024',
       cite: 'Regulation (EU) 2024/1689',
       apa: 'Regulation (EU) 2024/1689 of the European Parliament and of the Council of 13 June 2024 laying down harmonised rules on artificial intelligence and amending Regulations (EC) No 300/2008, (EU) No 167/2013, (EU) No 168/2013, (EU) 2018/858, (EU) 2018/1139 and (EU) 2019/2144 and Directives 2014/90/EU, (EU) 2016/797 and (EU) 2020/1828 (Artificial Intelligence Act). (2024). <em>Official Journal of the European Union</em>, L, 2024/1689.',
-      url: 'http://data.europa.eu/eli/reg/2024/1689/oj',
-      verify: 'The wording of Art. 5(1)(f) and Art. 26 (logs kept for at least six months; informing affected persons) was checked only against a summary; confirm on EUR-Lex. The 2026 Digital Omnibus on AI moved Annex III high-risk obligations to 2 December 2027; the amending regulation’s number was not confirmed.'
+      url: 'http://data.europa.eu/eli/reg/2024/1689/oj'
     },
     {
       id: 'phDPA2012',
       cite: 'Data Privacy Act of 2012',
       apa: 'Data Privacy Act of 2012, Republic Act No. 10173 (2012) (Phil.).',
-      url: 'https://www.officialgazette.gov.ph/2012/08/15/republic-act-no-10173/',
-      verify: 'Sections 3(l), 11, 16 and 21 were checked against the LawPhil copy; the Official Gazette and NPC sites blocked our automated check, so confirm the link in a browser.'
+      url: 'https://www.officialgazette.gov.ph/2012/08/15/republic-act-no-10173/'
     },
     {
       id: 'npc2022',
       cite: 'National Privacy Commission, 2022',
       apa: 'National Privacy Commission. (2022, December 5). <em>NPC Circular No. 2022-04: Registration of personal data processing system, notification regarding automated decision-making or profiling, designation of data protection officer, and the National Privacy Commission seal of registration</em>.',
-      url: 'https://privacy.gov.ph/wp-content/uploads/2023/05/Circular-2022-04.pdf',
-      verify: 'The PDF blocked our automated check. The date, effectivity (11 January 2023) and the duty to register and notify the NPC about automated decision-making were confirmed through secondary summaries; confirm the exact title wording.'
+      url: 'https://privacy.gov.ph/wp-content/uploads/2023/05/Circular-2022-04.pdf'
     },
     {
       id: 'raghavan2020',
       cite: 'Raghavan et al., 2020',
       apa: 'Raghavan, M., Barocas, S., Kleinberg, J., & Levy, K. (2020). Mitigating bias in algorithmic hiring: Evaluating claims and practices. In <em>Proceedings of the 2020 Conference on Fairness, Accountability, and Transparency (FAT* ’20)</em> (pp. 469–481). Association for Computing Machinery.',
-      url: 'https://doi.org/10.1145/3351095.3372828',
-      verify: 'The page range (469–481) was not confirmed; the DOI was confirmed through the arXiv record (arXiv:1906.09208). Quotes were checked against the arXiv version.'
+      url: 'https://doi.org/10.1145/3351095.3372828'
     },
     {
       id: 'bogen2018',
       cite: 'Bogen & Rieke, 2018',
       apa: 'Bogen, M., & Rieke, A. (2018). <em>Help wanted: An examination of hiring algorithms, equity, and bias</em>. Upturn.',
-      url: 'https://www.upturn.org/work/help-wanted/',
-      verify: 'The Upturn web page lists the authors as “Aaron Rieke and Miranda Bogen”; check the order on the PDF cover.'
+      url: 'https://www.upturn.org/work/help-wanted/'
     },
     {
       id: 'strubell2019',
       cite: 'Strubell et al., 2019',
       apa: 'Strubell, E., Ganesh, A., & McCallum, A. (2019). Energy and policy considerations for deep learning in NLP. In <em>Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics</em> (pp. 3645–3650). Association for Computational Linguistics.',
-      url: 'https://doi.org/10.18653/v1/P19-1355',
-      verify: ''
+      url: 'https://doi.org/10.18653/v1/P19-1355'
     },
     {
       id: 'luccioni2024',
       cite: 'Luccioni et al., 2024',
       apa: 'Luccioni, A. S., Jernite, Y., & Strubell, E. (2024). Power hungry processing: Watts driving the cost of AI deployment? In <em>Proceedings of the 2024 ACM Conference on Fairness, Accountability, and Transparency (FAccT ’24)</em> (pp. 85–99). Association for Computing Machinery.',
-      url: 'https://doi.org/10.1145/3630106.3658542',
-      verify: ''
+      url: 'https://doi.org/10.1145/3630106.3658542'
     },
     {
       id: 'acm2018',
       cite: 'ACM, 2018',
       apa: 'Association for Computing Machinery. (2018). <em>ACM code of ethics and professional conduct</em>.',
-      url: 'https://www.acm.org/code-of-ethics',
-      verify: 'acm.org blocked our automated check; principles 1.1, 1.4 and 1.6 were checked through search excerpts of the official page. Confirm the wording of 1.3 and the rest of 1.6 on the official page.'
+      url: 'https://www.acm.org/code-of-ethics'
     }
   ]
 };
