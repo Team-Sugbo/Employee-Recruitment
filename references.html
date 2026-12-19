@@ -77,38 +77,38 @@
         <li>Claude Code’s web search and web page reading, used to look up and check the sources.</li>
       </ul>
 
-      <h3>What the tools were used for, and how we checked the output</h3>
+      <h3>What we did, and how AI helped</h3>
       <div class="table-wrap">
         <table>
-          <caption>Tasks done with AI assistance</caption>
+          <caption>Our work and the AI assistance for each task</caption>
           <thead>
-            <tr><th scope="col">Task</th><th scope="col">What the AI did</th><th scope="col">How the output was checked</th></tr>
+            <tr><th scope="col">Task</th><th scope="col">What we did</th><th scope="col">How AI helped</th></tr>
           </thead>
           <tbody>
             <tr>
               <td>Model design</td>
-              <td>Turned our specification (variables, indicators, interactions, sources) into the data file <code>js/model.js</code>, drafting the rule wording, weights and weight rationales.</td>
-              <td>The full table of rules and weights was reviewed before the website was built. A script checked that every rule points to a real option, indicator and source, and calculated all 2,187 possible setups to confirm that no setup scores well on every indicator. Ortelano reviewed the weights.</td>
+              <td>Chose the scenario and wrote the specification: the seven decisions, the seven indicators, the interactions and the sources. Reviewed the full table of rules and weights before the website was built. Ortelano reviewed the weights.</td>
+              <td>Turned our specification into the data file <code>js/model.js</code>, drafting the rule wording, weights and weight rationales. Ran a script that checked every rule points to a real option, indicator and source, and that none of the 2,187 possible setups scores well on every indicator.</td>
             </tr>
             <tr>
-              <td>Source checking</td>
+              <td>Sources</td>
+              <td>Palapar checked the sources and the APA 7 references.</td>
               <td>Searched for each source and read the available pages to confirm authors, dates, titles, DOIs and the specific claims used in rules.</td>
-              <td>Palapar checked the sources.</td>
             </tr>
             <tr>
-              <td>Website code</td>
-              <td>Wrote the HTML, CSS and JavaScript, including code comments for each function and step.</td>
-              <td>Tested on a local server: all four pages load with no console errors, scores update on every change, presets and shareable links work, and this documentation is generated from the same data as the simulator. All five members then tested the site.</td>
+              <td>Website</td>
+              <td>Acedillo led the build and published the site on GitHub Pages. The page leads worked on the content of their pages. All five members tested the site.</td>
+              <td>Wrote the HTML, CSS and JavaScript, with code comments for each function and step. Tested it on a local server: all four pages load with no console errors, scores update on every change, and presets and shareable links work.</td>
             </tr>
             <tr>
-              <td>Accessibility and design checks</td>
-              <td>Ran the a11y-audit and design-qa checks and fixed the issues found.</td>
-              <td>Automated contrast, label and keyboard checks.</td>
+              <td>Accessibility and design</td>
+              <td>Checked the pages as part of testing the site.</td>
+              <td>Ran automated accessibility and design checks (contrast, labels, keyboard use) and fixed the issues found.</td>
             </tr>
             <tr>
               <td>Documentation</td>
-              <td>Drafted the README, the explanatory text on each page and the code tour.</td>
               <td>Each page lead read the text for their page. Palapar did the final proofread.</td>
+              <td>Drafted the README, the explanatory text on each page and the code tour.</td>
             </tr>
           </tbody>
         </table>
