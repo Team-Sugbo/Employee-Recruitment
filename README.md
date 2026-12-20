@@ -25,6 +25,7 @@ It is **not** an AI screener, and it uses **no AI at runtime**. The model is ful
 | `js/simulator.js` | UI for `simulator.html`: input change → recompute → render every panel; URL hash for sharing |
 | `js/model-page.js` | Builds the tables on `model.html` and the reference list on `references.html` from `js/model.js` |
 | `js/hero.js` | The animated "AI screen" on the home page: dots drift slowly through a gate and ease into shortlisted or rejected. Decorative only: its numbers are for the picture, not the model |
+| `js/video.js` | Lights down on the home page: while the video plays the page dims and small score bars move; when it ends, a button to the simulator appears. Uses YouTube's player script; without it the video still plays |
 | `js/site.js` | Small effects shared by every page: section headings scanned into view, and the current section marked in the "On this page" bar |
 | `js/theme.js` | Light or dark mode. Loaded in each page's `<head>` so the colours are right before the page is drawn; follows the device setting until the visitor uses the switch in the header, then remembers that choice |
 | `.tours/how-the-simulator-works.tour` | A step-by-step code walkthrough (open with the CodeTour extension in VS Code) |
