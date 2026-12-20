@@ -342,8 +342,14 @@ code {
   color: var(--loss-text);
 }
 
-/* Dark mode switch (js/theme.js): a half-filled circle, grey like the links and red on hover.
+/* Theme button (js/theme.js): grey like the links and red on hover. Its icon shows the current choice:
+   half-filled circle = System, sun = Light, moon = Dark. It opens a small menu with the three choices.
    On small screens it sits at the right of the title; the links wrap onto the row below. */
+.theme-picker {
+  position: relative;
+  display: inline-flex;
+}
+
 .theme-toggle {
   display: inline-grid;
   place-items: center;
@@ -370,12 +376,61 @@ code {
 .theme-toggle svg {
   width: 20px;
   height: 20px;
-  transition: transform 0.5s var(--ease-spring);
 }
 
-/* In dark mode the circle turns half a turn, so the filled side swaps */
-[data-theme="dark"] .theme-toggle svg {
-  transform: rotate(180deg);
+.theme-toggle[aria-expanded="true"] {
+  color: var(--ink);
+}
+
+/* The menu: a small sheet under the button, the current choice marked with the highlighter */
+.theme-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: -6px;
+  z-index: 30;
+  display: grid;
+  gap: 2px;
+  min-width: 156px;
+  padding: 6px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14);
+}
+
+.theme-menu[hidden] {
+  display: none;
+}
+
+.theme-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.theme-menu button:hover {
+  background: var(--surface-hover);
+}
+
+.theme-menu button[aria-pressed="true"] {
+  background: var(--highlight);
+  font-weight: 600;
+}
+
+.theme-menu svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
 }
 
 /* ---------- Small screens: menu button and full-screen menu (js/site.js) ----------

@@ -27,10 +27,10 @@ It is **not** an AI screener, and it uses **no AI at runtime**. The model is ful
 | `js/hero.js` | The animated "AI screen" on the home page: dots drift slowly through a gate and ease into shortlisted or rejected. Decorative only: its numbers are for the picture, not the model |
 | `js/video.js` | Lights down on the home page: while the video plays the page dims and small score bars move; when it ends, a button to the simulator appears. Uses YouTube's player script; without it the video still plays |
 | `js/site.js` | Small effects shared by every page: section headings scanned into view, and the current section marked in the "On this page" bar |
-| `js/theme.js` | Light or dark mode. Loaded in each page's `<head>` so the colours are right before the page is drawn; follows the device setting until the visitor uses the switch in the header, then remembers that choice |
+| `js/theme.js` | Light or dark mode. Loaded in each page's `<head>` so the colours are right before the page is drawn; the theme button in the header offers System (the default, follows the device setting), Light and Dark, and remembers the choice |
 | `.tours/how-the-simulator-works.tour` | A step-by-step code walkthrough (open with the CodeTour extension in VS Code) |
 
-Script order matters: each page loads `model.js`, then `engine.js`, then its page script, then `site.js` last. The home page loads only `hero.js` and `site.js`. `theme.js` is the exception: it loads in the `<head>` of every page.
+Script order matters: each page loads `model.js`, then `engine.js`, then its page script, then `site.js` last. The home page loads only `hero.js`, `video.js` and `site.js`. `theme.js` is the exception: it loads in the `<head>` of every page.
 
 Every effect respects the visitor's "reduce motion" setting: the hero becomes a still picture, headings and scores appear without animation.
 
