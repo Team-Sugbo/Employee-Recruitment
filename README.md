@@ -83,7 +83,6 @@ All paths in the site are relative, so it works under the `/<repo>/` sub-path.
 ## Before submitting: placeholders to fill in
 
 - The final title, if the group changes the working title "Employee Recruitment": the header link and `<title>` on all four pages, the home page heading and subtitle, and this README
-- `[YOUTUBE_VIDEO_ID]` in `index.html` (the part after `watch?v=` in the YouTube link)
 
 ## Requirements checklist
 
